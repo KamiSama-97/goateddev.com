@@ -1,0 +1,25 @@
+{
+  "name": "goateddev-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/check-site.ts dist",
+    "preview": "astro preview",
+    "check:site": "node scripts/check-site.ts dist",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

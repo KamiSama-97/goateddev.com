@@ -1,0 +1,17 @@
+# goateddev
+
+> Portfolio of Alexis Bermúdez, Genesys Cloud consultant, who builds tools that connect AI assistants with contact centers. The main product is Centrex, an MCP server for Genesys Cloud™. Pages exist in English (root) and Spanish (under /es/).
+
+## Centrex
+
+Centrex is an MCP server for Genesys Cloud™ that lets Claude, GitHub Copilot and other AI assistants read an org and change it safely: every write is a plan the user approves first. It is one npm package (`centrex`) that works as a command and as an MCP server (`centrex mcp`, stdio). Free to install and use; proprietary licence; the source code is not public. Centrex is not affiliated with, endorsed by or sponsored by Genesys.
+
+- [Centrex landing page](https://goateddev.com/centrex/): what it is, install in two commands, demo video
+- [Centrex en español](https://goateddev.com/es/centrex/): the same page in Spanish
+- [Documentation](https://github.com/KamiSama-97/centrex-docs): install, client guides, writing safely, reference
+- [npm package](https://www.npmjs.com/package/centrex)
+
+## Optional
+
+- [Home](https://goateddev.com/): portfolio home
+- [Inicio](https://goateddev.com/es/): portfolio home in Spanish

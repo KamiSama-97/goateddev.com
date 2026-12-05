@@ -1,0 +1,218 @@
+---
+// ABOUTME: Page frame shared by every page: head tags for search engines, header with the language
+// ABOUTME: switch, and the footer with the not-affiliated line.
+import { site } from "../config.ts";
+import { counterpartOf, type Lang, langOf, localized } from "../i18n.ts";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The 404 page: one page for both languages, kept out of search results. */
+  notFound?: boolean;
+}
+
+const { title, description, notFound = false } = Astro.props;
+const path = Astro.url.pathname;
+const lang: Lang = langOf(path);
+const other: Lang = lang === "en" ? "es" : "en";
+const counterpart = counterpartOf(path);
+const canonical = new URL(path, site.origin).href;
+const englishUrl = new URL(lang === "en" ? path : counterpart, site.origin).href;
+const spanishUrl = new URL(lang === "es" ? path : counterpart, site.origin).href;
+const home = localized("/", lang);
+const centrexHome = localized("/centrex/", lang);
+
+const words = {
+  en: {
+    switchLabel: "Leer en español",
+    switchShort: "ES",
+    skip: "Skip to content",
+    notAffiliated:
+      "Centrex is not affiliated with, endorsed by or sponsored by Genesys. Genesys and Genesys Cloud are trademarks of Genesys Cloud Services, Inc.",
+  },
+  es: {
+    switchLabel: "Read in English",
+    switchShort: "EN",
+    skip: "Saltar al contenido",
+    notAffiliated:
+      "Centrex no está afiliado, respaldado ni patrocinado por Genesys. Genesys y Genesys Cloud son marcas comerciales de Genesys Cloud Services, Inc.",
+  },
+}[lang];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {notFound && <meta name="robots" content="noindex" />}
+    {
+      !notFound && (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="en" href={englishUrl} />
+          <link rel="alternate" hreflang="es" href={spanishUrl} />
+          <link rel="alternate" hreflang="x-default" href={englishUrl} />
+          <meta property="og:url" content={canonical} />
+        </>
+      )
+    }
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === "en" ? "en_US" : "es_ES"} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body>
+    <a class="skip" href="#content">{words.skip}</a>
+    <header class="top">
+      <div class="wrap top-row">
+        <a class="brand" href={home}>goateddev</a>
+        <nav class="top-nav">
+          <a href={centrexHome}>Centrex</a>
+          {
+            !notFound && (
+              <a href={counterpart} hreflang={other} lang={other} aria-label={words.switchLabel}>
+                {words.switchShort}
+              </a>
+            )
+          }
+        </nav>
+      </div>
+    </header>
+    <main id="content">
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="wrap">
+        <p>© {new Date().getFullYear()} {site.owner} · <a href={site.github}>GitHub</a></p>
+        <p class="legal">{words.notAffiliated}</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --text: #1d1d1b;
+    --muted: #5c5b57;
+    --line: #e4e1da;
+    --accent: #c2410c;
+    --accent-text: #9a3412;
+    --code-bg: #1d1d1b;
+    --code-text: #f3f1ec;
+    --radius: 10px;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --surface: #1d1d1b;
+      --text: #f3f1ec;
+      --muted: #a8a59d;
+      --line: #33322f;
+      --accent: #fb923c;
+      --accent-text: #fdba74;
+      --code-bg: #0b0b0a;
+      --code-text: #f3f1ec;
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a {
+    color: var(--accent-text);
+  }
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  code,
+  pre {
+    font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  .skip {
+    position: absolute;
+    left: -999px;
+  }
+  .skip:focus {
+    left: 16px;
+    top: 8px;
+    background: var(--surface);
+    padding: 0.5rem 1rem;
+    z-index: 10;
+  }
+  .top {
+    border-bottom: 1px solid var(--line);
+  }
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 60px;
+  }
+  .brand {
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+  .top-nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+  .top-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .top-nav a:hover {
+    color: var(--text);
+  }
+  main {
+    padding: 3rem 0 4rem;
+  }
+  .foot {
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.875rem;
+    padding: 1.5rem 0 2.5rem;
+  }
+  .foot a {
+    color: inherit;
+  }
+  .legal {
+    max-width: 70ch;
+  }
+</style>

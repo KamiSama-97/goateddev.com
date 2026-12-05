@@ -1,0 +1,80 @@
+# goateddev.com
+
+Source of [goateddev.com](https://goateddev.com): the portfolio of Alexis Bermúdez and the website of
+[Centrex](https://goateddev.com/centrex/), an MCP server for Genesys Cloud™.
+
+Built with [Astro](https://astro.build) as a static site and deployed to GitHub Pages by
+[.github/workflows/deploy.yml](.github/workflows/deploy.yml) on every push to `main`.
+
+## Addresses
+
+English lives at the root, Spanish under `/es/`, with the same path after the prefix.
+
+| Address | Page |
+|---|---|
+| `/`, `/es/` | Portfolio home |
+| `/centrex/`, `/es/centrex/` | Centrex landing page |
+| `/centrex/blog/`, `/es/centrex/blog/` | Reserved for Centrex articles |
+
+Centrex pages keep these addresses when the portfolio grows. Every Centrex page exists in both languages, with
+the same slug.
+
+## Work on it
+
+Needs Node.js 24.
+
+```sh
+npm install
+npm run dev        # local server with live reload
+npm test           # tests of the build checks
+npm run typecheck
+npm run build      # builds dist/ and runs the build checks
+```
+
+## Build checks
+
+`npm run build` fails, locally and in the deploy workflow, when the built site has:
+
+- a page without a `<title>` or a meta description, or two pages with the same title;
+- a broken internal link (a page or file of this site that does not exist);
+- a Centrex page in one language without its counterpart in the other.
+
+The checks are in [scripts/site-checks.ts](scripts/site-checks.ts).
+
+## Change common facts
+
+Shared addresses and the demo video id are in [src/config.ts](src/config.ts). Set `demoVideoId` to the YouTube
+id of the demo video to embed it on both landing pages.
+
+## Hosting: GitHub Pages with the custom domain
+
+One-time setup, done by the owner.
+
+1. **GitHub Pages source.** In the repository, Settings → Pages → Build and deployment → Source: **GitHub
+   Actions**.
+2. **DNS records** at the registrar of `goateddev.com`. Remove any other `A`, `AAAA` or `CNAME` record for the
+   apex and `www` first.
+
+   | Type | Name | Value |
+   |---|---|---|
+   | A | `@` | `185.199.108.153` |
+   | A | `@` | `185.199.109.153` |
+   | A | `@` | `185.199.110.153` |
+   | A | `@` | `185.199.111.153` |
+   | AAAA | `@` | `2606:50c0:8000::153` |
+   | AAAA | `@` | `2606:50c0:8001::153` |
+   | AAAA | `@` | `2606:50c0:8002::153` |
+   | AAAA | `@` | `2606:50c0:8003::153` |
+   | CNAME | `www` | `kamisama-97.github.io` |
+
+3. **Custom domain.** Settings → Pages → Custom domain: `goateddev.com`, Save. Wait until the DNS check is
+   green (minutes to a few hours).
+4. **HTTPS.** Once the certificate is issued, tick **Enforce HTTPS**.
+5. **Verify the domain** (recommended, stops anyone else from claiming it on GitHub): your account Settings →
+   Pages → Add a domain → `goateddev.com`, then add the `TXT` record GitHub shows and click Verify.
+
+Check from a terminal: `nslookup goateddev.com` returns the four `185.199.*` addresses; then
+https://goateddev.com, https://goateddev.com/centrex/ and https://goateddev.com/es/centrex/ load over HTTPS.
+
+Centrex is not affiliated with, endorsed by or sponsored by Genesys. Genesys and Genesys Cloud are trademarks of
+Genesys Cloud Services, Inc.

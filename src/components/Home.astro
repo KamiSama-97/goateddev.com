@@ -1,0 +1,112 @@
+---
+// ABOUTME: Portfolio home page body, in English or Spanish: who the owner is and what they build.
+// ABOUTME: Each product is one card; add a card when a new product launches.
+import { site } from "../config.ts";
+import { type Lang, localized } from "../i18n.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const centrexLink = localized("/centrex/", lang);
+
+const words = {
+  en: {
+    heading: "Genesys Cloud consultant. I build tools that connect AI assistants with contact centers.",
+    products: "Products",
+    centrexText:
+      "MCP server for Genesys Cloud™: lets Claude, GitHub Copilot and other AI assistants read your org and change it safely, with every write a plan you approve first.",
+    more: "Read more",
+    soon: "More products on the way.",
+  },
+  es: {
+    heading:
+      "Consultor de Genesys Cloud. Construyo herramientas que conectan asistentes de IA con contact centers.",
+    products: "Productos",
+    centrexText:
+      "Servidor MCP para Genesys Cloud™: permite a Claude, GitHub Copilot y otros asistentes de IA leer tu org y cambiarla con seguridad, con cada escritura como un plan que apruebas antes.",
+    more: "Saber más",
+    soon: "Más productos en camino.",
+  },
+}[lang];
+---
+
+<div class="wrap">
+  <section class="intro">
+    <p class="kicker">{site.owner}</p>
+    <h1>{words.heading}</h1>
+  </section>
+  <section aria-labelledby="products">
+    <h2 id="products">{words.products}</h2>
+    <ul class="cards">
+      <li class="card">
+        <h3><a href={centrexLink}>Centrex</a></h3>
+        <p>{words.centrexText}</p>
+        <a class="more" href={centrexLink} aria-hidden="true" tabindex="-1">{words.more} →</a>
+      </li>
+      <li class="card card-empty"><p>{words.soon}</p></li>
+    </ul>
+  </section>
+</div>
+
+<style>
+  .intro {
+    padding: 2rem 0 3rem;
+    max-width: 44rem;
+  }
+  .kicker {
+    color: var(--accent-text);
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+  }
+  h1 {
+    font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+    margin: 0;
+  }
+  h2 {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .cards {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+  }
+  .card h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.3rem;
+  }
+  .card h3 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  .card p {
+    color: var(--muted);
+    margin: 0 0 1rem;
+  }
+  .more {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .card-empty {
+    display: grid;
+    place-items: center;
+    border-style: dashed;
+    background: transparent;
+  }
+  .card-empty p {
+    margin: 0;
+  }
+</style>

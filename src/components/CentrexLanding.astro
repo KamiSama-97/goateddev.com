@@ -1,0 +1,178 @@
+---
+// ABOUTME: Centrex landing page body, in English or Spanish: what it is, install in two commands,
+// ABOUTME: the demo video, why writes are safe, and where to read more.
+import { centrex } from "../config.ts";
+import type { Lang } from "../i18n.ts";
+import DemoVideo from "./DemoVideo.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const install = "npm install -g centrex";
+const connect = `claude mcp add centrex \\
+  -e GENESYSCLOUD_REGION=mypurecloud.ie \\
+  -e GENESYSCLOUD_OAUTHCLIENT_ID=<client id> \\
+  -e GENESYSCLOUD_OAUTHCLIENT_SECRET=<client secret> \\
+  -- centrex mcp`;
+
+const words = {
+  en: {
+    kicker: "MCP server for Genesys Cloud™",
+    heading: "Let Claude and GitHub Copilot work on your Genesys Cloud org, safely.",
+    lead: "Centrex is an MCP server for Genesys Cloud that lets Claude, GitHub Copilot and other AI assistants read your org and change it safely: every write is a plan you approve first.",
+    installHeading: "Install in two commands",
+    installStep: "1. Install Centrex (Node.js 22 or later):",
+    connectStep:
+      "2. Connect it to Claude Code with an OAuth client of your org (Client Credentials grant):",
+    otherClients: "Using GitHub Copilot in VS Code or another client?",
+    otherClientsLink: "See the client guides",
+    videoHeading: "See it working",
+    safeHeading: "Why it is safe to hand to an AI assistant",
+    safe: [
+      ["No write without a plan", "Reads run directly. A write is first a plan that shows what would change, before and after, and writes nothing."],
+      ["You approve each write", "Only apply writes, and only after you approve it in your assistant. If the resource changed after the plan, nothing is written."],
+      ["Read-only when you want", "With CENTREX_READ_ONLY=1 every write is refused. Every write and refusal is logged; nothing leaves your machine except calls to your org."],
+    ],
+    moreHeading: "Read more",
+    links: [
+      ["Documentation", centrex.docs],
+      ["Writing safely: plan, then apply", centrex.writingSafely],
+      ["centrex on npm", centrex.npm],
+      ["Questions and problems", centrex.issues],
+    ],
+    licence: "Free to install and use. Proprietary licence; the source code is not public.",
+  },
+  es: {
+    kicker: "Servidor MCP para Genesys Cloud™",
+    heading: "Deja que Claude y GitHub Copilot trabajen en tu org de Genesys Cloud, con seguridad.",
+    lead: "Centrex es un servidor MCP para Genesys Cloud que permite a Claude, GitHub Copilot y otros asistentes de IA leer tu org y cambiarla con seguridad: cada escritura es un plan que apruebas antes.",
+    installHeading: "Instálalo con dos comandos",
+    installStep: "1. Instala Centrex (Node.js 22 o posterior):",
+    connectStep:
+      "2. Conéctalo a Claude Code con un cliente OAuth de tu org (grant Client Credentials):",
+    otherClients: "¿Usas GitHub Copilot en VS Code u otro cliente?",
+    otherClientsLink: "Mira las guías por cliente",
+    videoHeading: "Míralo funcionando",
+    safeHeading: "Por qué es seguro dárselo a un asistente de IA",
+    safe: [
+      ["Ninguna escritura sin plan", "Las lecturas se hacen directamente. Una escritura es primero un plan que muestra qué cambiaría, antes y después, y no escribe nada."],
+      ["Apruebas cada escritura", "Solo apply escribe, y solo después de que lo apruebes en tu asistente. Si el recurso cambió después del plan, no se escribe nada."],
+      ["Solo lectura cuando quieras", "Con CENTREX_READ_ONLY=1 se rechaza toda escritura. Cada escritura y cada rechazo queda registrado; nada sale de tu equipo salvo las llamadas a tu org."],
+    ],
+    moreHeading: "Más información",
+    links: [
+      ["Documentación (en inglés)", centrex.docs],
+      ["Escribir con seguridad: plan y apply (en inglés)", centrex.writingSafely],
+      ["centrex en npm", centrex.npm],
+      ["Preguntas y problemas", centrex.issues],
+    ],
+    licence: "Gratis para instalar y usar. Licencia propietaria; el código fuente no es público.",
+  },
+}[lang];
+---
+
+<div class="wrap">
+  <section class="hero">
+    <p class="kicker">{words.kicker}</p>
+    <h1>{words.heading}</h1>
+    <p class="lead">{words.lead}</p>
+  </section>
+
+  <section id="install" aria-labelledby="install-heading">
+    <h2 id="install-heading">{words.installHeading}</h2>
+    <p>{words.installStep}</p>
+    <pre><code>{install}</code></pre>
+    <p>{words.connectStep}</p>
+    <pre><code>{connect}</code></pre>
+    <p class="note">
+      {words.otherClients} <a href={`${centrex.docs}#connect-it-to-your-agent`}>{words.otherClientsLink}</a>.
+    </p>
+  </section>
+
+  <section aria-labelledby="video-heading">
+    <h2 id="video-heading">{words.videoHeading}</h2>
+    <DemoVideo lang={lang} />
+  </section>
+
+  <section aria-labelledby="safe-heading">
+    <h2 id="safe-heading">{words.safeHeading}</h2>
+    <ul class="points">
+      {
+        words.safe.map(([title, text]) => (
+          <li>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="more-heading">
+    <h2 id="more-heading">{words.moreHeading}</h2>
+    <ul class="links">
+      {words.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
+    </ul>
+    <p class="note">{words.licence}</p>
+  </section>
+</div>
+
+<style>
+  section {
+    margin-bottom: 3.5rem;
+  }
+  .hero {
+    max-width: 46rem;
+    padding-top: 1rem;
+  }
+  .kicker {
+    color: var(--accent-text);
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin: 0 0 1rem;
+  }
+  .lead {
+    font-size: 1.2rem;
+    color: var(--muted);
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.5rem;
+    margin: 0 0 1rem;
+  }
+  .note {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .points {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .points li {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+  }
+  .points h3 {
+    font-size: 1.05rem;
+    margin: 0 0 0.5rem;
+  }
+  .points p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .links {
+    padding-left: 1.25rem;
+  }
+</style>

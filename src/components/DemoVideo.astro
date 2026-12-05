@@ -1,0 +1,74 @@
+---
+// ABOUTME: Embedded Centrex demo video from YouTube (privacy-enhanced domain). Until a video id is
+// ABOUTME: set in config.ts it shows a link to the YouTube channel instead of an empty player.
+import { centrex } from "../config.ts";
+import type { Lang } from "../i18n.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const words = {
+  en: { title: "Centrex demo video", pending: "The demo video is on its way. Meanwhile, watch Centrex on YouTube." },
+  es: { title: "Vídeo de demostración de Centrex", pending: "El vídeo de demostración llega pronto. Mientras, mira Centrex en YouTube." },
+}[lang];
+const id = centrex.demoVideoId;
+---
+
+<div class="video">
+  {
+    id ? (
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${id}`}
+        title={words.title}
+        loading="lazy"
+        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      />
+    ) : (
+      <a class="pending" href={centrex.youtubeChannel}>
+        <span class="play" aria-hidden="true">▶</span>
+        <span>{words.pending}</span>
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .video {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+  }
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .pending {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--code-text);
+    text-decoration: none;
+  }
+  .play {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1.4rem;
+  }
+</style>
