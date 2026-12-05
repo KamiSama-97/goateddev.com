@@ -13,6 +13,6 @@ export const centrex = {
   writingSafely: "https://github.com/KamiSama-97/centrex-docs/blob/main/docs/writing-safely.md",
   issues:"https://github.com/KamiSama-97/centrex-docs/issues",
   youtubeChannel: "https://www.youtube.com/@AnotherNPC-j8t",
-  /** YouTube id of the demo video (the part after `v=`). Null until the new demo is published. */
-  demoVideoId: null as string | null,
+  /** YouTube id of the demo video (the part after `v=`). Null shows a link to the channel instead. */
+  demoVideoId: "RPSzSMO5p0I" as string | null,
 };
