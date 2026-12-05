@@ -1,0 +1,13 @@
+---
+// ABOUTME: "Safe writes: plan, approve, apply" page in Spanish, at /es/centrex/safe-writes/.
+// ABOUTME: Body in components/SafeWritesPage.astro; title and description in centrex-pages.ts.
+import { centrexPages } from "../../../../centrex-pages.ts";
+import SafeWritesPage from "../../../../components/SafeWritesPage.astro";
+import Base from "../../../../layouts/Base.astro";
+
+const { title, description } = centrexPages["safe-writes"].es;
+---
+
+<Base title={title} description={description}>
+  <SafeWritesPage lang="es" />
+</Base>

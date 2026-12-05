@@ -14,6 +14,8 @@ English lives at the root, Spanish under `/es/`, with the same path after the pr
 |---|---|
 | `/`, `/es/` | Portfolio home |
 | `/centrex/`, `/es/centrex/` | Centrex landing page |
+| `/centrex/mcp-server/`, `/es/centrex/mcp-server/` | MCP server for Genesys Cloud |
+| `/centrex/safe-writes/`, `/es/centrex/safe-writes/` | Safe writes: plan, approve, apply |
 | `/centrex/blog/`, `/es/centrex/blog/` | Reserved for Centrex articles |
 
 Centrex pages keep these addresses when the portfolio grows. Every Centrex page exists in both languages, with
@@ -43,7 +45,10 @@ The checks are in [scripts/site-checks.ts](scripts/site-checks.ts).
 
 ## Change common facts
 
-Shared addresses and the demo video id are in [src/config.ts](src/config.ts). Set `demoVideoId` to the YouTube
+Shared addresses, the install commands and the demo video id are in [src/config.ts](src/config.ts). The title,
+meta description and target search query of each Centrex page built around a query are in
+[src/centrex-pages.ts](src/centrex-pages.ts); `npm test` checks that the title and description contain the query
+and fit in a search result. Set `demoVideoId` to the YouTube
 id of the demo video to embed it on both landing pages.
 
 ## Hosting: GitHub Pages with the custom domain

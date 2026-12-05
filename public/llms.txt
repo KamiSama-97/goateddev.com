@@ -8,6 +8,8 @@ Centrex is an MCP server for Genesys Cloud™ that lets Claude, GitHub Copilot a
 
 - [Centrex landing page](https://goateddev.com/centrex/): what it is, install in two commands, demo video
 - [Centrex en español](https://goateddev.com/es/centrex/): the same page in Spanish
+- [MCP server for Genesys Cloud](https://goateddev.com/centrex/mcp-server/): what an MCP server is, what Centrex covers (the whole Platform API through six actions), which clients work, install and connect ([en español](https://goateddev.com/es/centrex/mcp-server/))
+- [Safe writes: plan, approve, apply](https://goateddev.com/centrex/safe-writes/): why it is safe to let an AI assistant write to a real org ([en español](https://goateddev.com/es/centrex/safe-writes/))
 - [Documentation](https://github.com/KamiSama-97/centrex-docs): install, client guides, writing safely, reference
 - [npm package](https://www.npmjs.com/package/centrex)
 

@@ -1,0 +1,13 @@
+---
+// ABOUTME: "MCP server for Genesys Cloud" page in Spanish, at /es/centrex/mcp-server/.
+// ABOUTME: Body in components/McpServerPage.astro; title and description in centrex-pages.ts.
+import { centrexPages } from "../../../../centrex-pages.ts";
+import McpServerPage from "../../../../components/McpServerPage.astro";
+import Base from "../../../../layouts/Base.astro";
+
+const { title, description } = centrexPages["mcp-server"].es;
+---
+
+<Base title={title} description={description}>
+  <McpServerPage lang="es" />
+</Base>

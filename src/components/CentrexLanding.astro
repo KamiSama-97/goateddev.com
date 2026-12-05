@@ -1,7 +1,8 @@
 ---
 // ABOUTME: Centrex landing page body, in English or Spanish: what it is, install in two commands,
 // ABOUTME: the demo video, why writes are safe, and where to read more.
-import { centrex } from "../config.ts";
+import { centrexPagePath } from "../centrex-pages.ts";
+import { centrex, centrexCommands } from "../config.ts";
 import type { Lang } from "../i18n.ts";
 import DemoVideo from "./DemoVideo.astro";
 
@@ -10,13 +11,9 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-
-const install = "npm install -g centrex";
-const connect = `claude mcp add centrex \\
-  -e GENESYSCLOUD_REGION=mypurecloud.ie \\
-  -e GENESYSCLOUD_OAUTHCLIENT_ID=<client id> \\
-  -e GENESYSCLOUD_OAUTHCLIENT_SECRET=<client secret> \\
-  -- centrex mcp`;
+const mcpServer = centrexPagePath("mcp-server", lang);
+const safeWrites = centrexPagePath("safe-writes", lang);
+const { install, connect } = centrexCommands;
 
 const words = {
   en: {
@@ -36,8 +33,11 @@ const words = {
       ["You approve each write", "Only apply writes, and only after you approve it in your assistant. If the resource changed after the plan, nothing is written."],
       ["Read-only when you want", "With CENTREX_READ_ONLY=1 every write is refused. Every write and refusal is logged; nothing leaves your machine except calls to your org."],
     ],
+    safeMore: "How safe writes work: plan, approve, apply",
     moreHeading: "Read more",
     links: [
+      ["Genesys Cloud MCP server: what Centrex covers and which clients work", mcpServer],
+      ["Safe writes: plan, approve, apply", safeWrites],
       ["Documentation", centrex.docs],
       ["Writing safely: plan, then apply", centrex.writingSafely],
       ["centrex on npm", centrex.npm],
@@ -62,8 +62,11 @@ const words = {
       ["Apruebas cada escritura", "Solo apply escribe, y solo después de que lo apruebes en tu asistente. Si el recurso cambió después del plan, no se escribe nada."],
       ["Solo lectura cuando quieras", "Con CENTREX_READ_ONLY=1 se rechaza toda escritura. Cada escritura y cada rechazo queda registrado; nada sale de tu equipo salvo las llamadas a tu org."],
     ],
+    safeMore: "Cómo funcionan las escrituras seguras: plan, aprobación y apply",
     moreHeading: "Más información",
     links: [
+      ["Servidor MCP para Genesys Cloud: qué cubre Centrex y qué clientes funcionan", mcpServer],
+      ["Escrituras seguras: plan, aprobación y apply", safeWrites],
       ["Documentación (en inglés)", centrex.docs],
       ["Escribir con seguridad: plan y apply (en inglés)", centrex.writingSafely],
       ["centrex en npm", centrex.npm],
@@ -109,6 +112,7 @@ const words = {
         ))
       }
     </ul>
+    <p class="note"><a href={safeWrites}>{words.safeMore}</a></p>
   </section>
 
   <section aria-labelledby="more-heading">

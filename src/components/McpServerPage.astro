@@ -1,0 +1,193 @@
+---
+// ABOUTME: "MCP server for Genesys Cloud" page body, in English or Spanish: what an MCP server is, what
+// ABOUTME: Centrex covers, which clients work, install and connect, and the client guides.
+import { centrexPagePath } from "../centrex-pages.ts";
+import { centrex, centrexCommands } from "../config.ts";
+import type { Lang } from "../i18n.ts";
+import "../styles/article.css";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const safeWrites = centrexPagePath("safe-writes", lang);
+const { install, connect } = centrexCommands;
+
+const words = {
+  en: {
+    kicker: "Centrex",
+    heading: "MCP server for Genesys Cloud™",
+    lead: "Centrex is a Genesys Cloud MCP server that lets Claude, GitHub Copilot and other AI assistants work on your org through the whole Platform API, with every write a plan you approve first.",
+    whatHeading: "What an MCP server is",
+    what: "The Model Context Protocol (MCP) is an open standard for giving an AI assistant tools. An MCP server is a program that offers those tools: the assistant (the MCP client) starts it, reads the list of tools and their descriptions, and calls one when a task needs it. Centrex is an MCP server that runs on your own machine and talks to the assistant over stdio; its tools reach your Genesys Cloud org through the Platform API.",
+    coverHeading: "What Centrex covers",
+    cover: "Not a handful of hand-picked tools: the whole Platform API, through six actions. The catalog behind them has 3,301 operations of the Platform API, plus recipes for tasks that take several steps. The assistant finds the operation it needs, checks its parameters and permissions, and reads or plans a write.",
+    actionHead: ["Action", "What it does", "Writes to the org"],
+    actions: [
+      ["search", "Finds the operation for a question in your own words, in English or Spanish", "No"],
+      ["describe", "Shows the parameters of an operation, the permissions it needs and whether it reads or writes", "No"],
+      ["execute", "Runs one read operation. It refuses every write", "No"],
+      ["plan", "Prepares one write and shows what would change, before and after", "No"],
+      ["apply", "Runs a plan: reads again, writes, confirms and logs", "Yes, after you approve"],
+      ["status", "Shows the org, the region, the token and the pending plans", "No"],
+    ],
+    coverNote: "The same six actions are also commands of the centrex CLI, for use from a terminal.",
+    clientsHeading: "Which clients work",
+    clientHead: ["Client", "State"],
+    clients: [
+      ["Claude Code", "Supported", centrex.claudeCodeGuide],
+      ["GitHub Copilot in VS Code", "In testing", centrex.copilotGuide],
+      ["Devin (Local and CLI)", "In testing", centrex.devinGuide],
+    ],
+    clientsNotes: [
+      "Centrex's MCP server speaks stdio only. Clients that connect only to remote MCP servers over HTTP, such as Microsoft 365 Copilot and Copilot Studio, cannot use it.",
+      "A client that calls tools with no person to answer its prompts, like the Copilot coding agent on GitHub, must get Centrex only in read-only mode.",
+    ],
+    guide: "Guide",
+    installHeading: "Install and connect",
+    installStep: "1. Install Centrex (Node.js 22 or later):",
+    connectStep: "2. Connect it to Claude Code with an OAuth client of your org (Client Credentials grant):",
+    roles: "The assistant can do only what the roles of that OAuth client allow. To run it without installing, put npx -y centrex in place of centrex.",
+    safeHeading: "Writes you approve",
+    safe: "Reads run directly through execute. Every write is first a plan that shows what would change and writes nothing; only apply writes, after you approve it in your assistant.",
+    safeLink: "Safe writes: plan, approve, apply",
+    moreHeading: "Guides",
+    links: [
+      ["Use Centrex from Claude Code", centrex.claudeCodeGuide],
+      ["Use Centrex from GitHub Copilot in VS Code", centrex.copilotGuide],
+      ["Use Centrex from Devin", centrex.devinGuide],
+      ["Full documentation", centrex.docs],
+      ["centrex on npm", centrex.npm],
+    ],
+  },
+  es: {
+    kicker: "Centrex",
+    heading: "Servidor MCP para Genesys Cloud™",
+    lead: "Centrex es un servidor MCP para Genesys Cloud que permite a Claude, GitHub Copilot y otros asistentes de IA trabajar en tu org con toda la Platform API, y cada escritura es un plan que apruebas antes.",
+    whatHeading: "Qué es un servidor MCP",
+    what: "El Model Context Protocol (MCP) es un estándar abierto para dar herramientas a un asistente de IA. Un servidor MCP es un programa que ofrece esas herramientas: el asistente (el cliente MCP) lo arranca, lee la lista de herramientas y sus descripciones, y llama a una cuando una tarea la necesita. Centrex es un servidor MCP que corre en tu propio equipo y habla con el asistente por stdio; sus herramientas llegan a tu org de Genesys Cloud a través de la Platform API.",
+    coverHeading: "Qué cubre Centrex",
+    cover: "No un puñado de herramientas elegidas a mano: toda la Platform API, con seis acciones. El catálogo que hay detrás tiene 3.301 operaciones de la Platform API, más recetas para tareas de varios pasos. El asistente encuentra la operación que necesita, revisa sus parámetros y permisos, y lee o planifica una escritura.",
+    actionHead: ["Acción", "Qué hace", "Escribe en la org"],
+    actions: [
+      ["search", "Encuentra la operación para una pregunta con tus palabras, en español o en inglés", "No"],
+      ["describe", "Muestra los parámetros de una operación, los permisos que necesita y si lee o escribe", "No"],
+      ["execute", "Ejecuta una operación de lectura. Rechaza toda escritura", "No"],
+      ["plan", "Prepara una escritura y muestra qué cambiaría, antes y después", "No"],
+      ["apply", "Ejecuta un plan: vuelve a leer, escribe, confirma y registra", "Sí, después de que lo apruebes"],
+      ["status", "Muestra la org, la región, el token y los planes pendientes", "No"],
+    ],
+    coverNote: "Las mismas seis acciones son también comandos de la CLI centrex, para usarlas desde una terminal.",
+    clientsHeading: "Qué clientes funcionan",
+    clientHead: ["Cliente", "Estado"],
+    clients: [
+      ["Claude Code", "Compatible", centrex.claudeCodeGuide],
+      ["GitHub Copilot en VS Code", "En pruebas", centrex.copilotGuide],
+      ["Devin (Local y CLI)", "En pruebas", centrex.devinGuide],
+    ],
+    clientsNotes: [
+      "El servidor MCP de Centrex solo habla stdio. Los clientes que solo se conectan a servidores MCP remotos por HTTP, como Microsoft 365 Copilot y Copilot Studio, no pueden usarlo.",
+      "Un cliente que llama a herramientas sin una persona que responda sus avisos, como el agente de código de Copilot en GitHub, solo debe recibir Centrex en modo solo lectura.",
+    ],
+    guide: "Guía (en inglés)",
+    installHeading: "Instalar y conectar",
+    installStep: "1. Instala Centrex (Node.js 22 o posterior):",
+    connectStep: "2. Conéctalo a Claude Code con un cliente OAuth de tu org (grant Client Credentials):",
+    roles: "El asistente solo puede hacer lo que permiten los roles de ese cliente OAuth. Para usarlo sin instalar, pon npx -y centrex en lugar de centrex.",
+    safeHeading: "Escrituras que apruebas tú",
+    safe: "Las lecturas se hacen directamente con execute. Cada escritura es primero un plan que muestra qué cambiaría y no escribe nada; solo apply escribe, después de que lo apruebes en tu asistente.",
+    safeLink: "Escrituras seguras: plan, aprobación y apply",
+    moreHeading: "Guías (en inglés)",
+    links: [
+      ["Usar Centrex desde Claude Code", centrex.claudeCodeGuide],
+      ["Usar Centrex desde GitHub Copilot en VS Code", centrex.copilotGuide],
+      ["Usar Centrex desde Devin", centrex.devinGuide],
+      ["Documentación completa", centrex.docs],
+      ["centrex en npm", centrex.npm],
+    ],
+  },
+}[lang];
+---
+
+<div class="wrap article">
+  <section class="hero">
+    <p class="kicker">{words.kicker}</p>
+    <h1>{words.heading}</h1>
+    <p class="lead">{words.lead}</p>
+  </section>
+
+  <section aria-labelledby="what-heading">
+    <h2 id="what-heading">{words.whatHeading}</h2>
+    <p class="prose">{words.what}</p>
+  </section>
+
+  <section aria-labelledby="cover-heading">
+    <h2 id="cover-heading">{words.coverHeading}</h2>
+    <p class="prose">{words.cover}</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>{words.actionHead.map((head) => <th scope="col">{head}</th>)}</tr>
+        </thead>
+        <tbody>
+          {
+            words.actions.map(([action, what, writes]) => (
+              <tr>
+                <th scope="row"><code>{action}</code></th>
+                <td>{what}</td>
+                <td>{writes}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="note">{words.coverNote}</p>
+  </section>
+
+  <section aria-labelledby="clients-heading">
+    <h2 id="clients-heading">{words.clientsHeading}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>{words.clientHead.map((head) => <th scope="col">{head}</th>)}<th scope="col"><span class="visually-hidden">{words.guide}</span></th></tr>
+        </thead>
+        <tbody>
+          {
+            words.clients.map(([client, state, guide]) => (
+              <tr>
+                <th scope="row">{client}</th>
+                <td>{state}</td>
+                <td><a href={guide}>{words.guide}</a></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    {words.clientsNotes.map((note) => <p class="note prose">{note}</p>)}
+  </section>
+
+  <section id="install" aria-labelledby="install-heading">
+    <h2 id="install-heading">{words.installHeading}</h2>
+    <p>{words.installStep}</p>
+    <pre><code>{install}</code></pre>
+    <p>{words.connectStep}</p>
+    <pre><code>{connect}</code></pre>
+    <p class="note prose">{words.roles}</p>
+  </section>
+
+  <section aria-labelledby="safe-heading">
+    <h2 id="safe-heading">{words.safeHeading}</h2>
+    <p class="prose">{words.safe}</p>
+    <p><a href={safeWrites}>{words.safeLink}</a></p>
+  </section>
+
+  <section aria-labelledby="more-heading">
+    <h2 id="more-heading">{words.moreHeading}</h2>
+    <ul class="links">
+      {words.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
+    </ul>
+  </section>
+</div>
