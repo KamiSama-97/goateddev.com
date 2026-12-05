@@ -1,5 +1,5 @@
-// ABOUTME: Facts about the site and Centrex that several pages share: addresses, the owner, the video,
-// ABOUTME: the install commands. Change the demo video here once it is published.
+// ABOUTME: Facts about the site and Centrex that several pages share: addresses, the owner, the video, the
+// ABOUTME: install commands and client config snippets. Change the demo video here once it is published.
 
 export const site = {
   origin: "https://goateddev.com",
@@ -25,12 +25,61 @@ export const centrex = {
   demoVideoId: "RPSzSMO5p0I" as string | null,
 };
 
+/** The `claude mcp add` command that connects Centrex to Claude Code, with extra `-e` variables first. */
+function claudeMcpAdd(...extraEnv: string[]): string {
+  const env = [
+    ...extraEnv,
+    "GENESYSCLOUD_REGION=mypurecloud.ie",
+    "GENESYSCLOUD_OAUTHCLIENT_ID=<client id>",
+    "GENESYSCLOUD_OAUTHCLIENT_SECRET=<client secret>",
+  ];
+  return ["claude mcp add centrex", ...env.map((pair) => `  -e ${pair}`), "  -- centrex mcp"].join(" \\\n");
+}
+
 /** Install Centrex, then connect it to Claude Code: the two commands every install section shows. */
 export const centrexCommands = {
   install: "npm install -g centrex",
-  connect: `claude mcp add centrex \\
-  -e GENESYSCLOUD_REGION=mypurecloud.ie \\
-  -e GENESYSCLOUD_OAUTHCLIENT_ID=<client id> \\
-  -e GENESYSCLOUD_OAUTHCLIENT_SECRET=<client secret> \\
-  -- centrex mcp`,
+  connect: claudeMcpAdd(),
+  /** The connect command for a session that should only read: plan and apply refuse every write. */
+  connectReadOnly: claudeMcpAdd("CENTREX_READ_ONLY=1"),
 };
+
+/** Claude Code permissions that allow every Centrex tool but apply, which keeps its prompt. From the public docs. */
+export const claudeCodeAllowList = `{
+  "permissions": {
+    "allow": [
+      "mcp__centrex__search",
+      "mcp__centrex__describe",
+      "mcp__centrex__execute",
+      "mcp__centrex__plan",
+      "mcp__centrex__status"
+    ],
+    "ask": ["mcp__centrex__apply"]
+  }
+}`;
+
+/** The .vscode/mcp.json of the public GitHub Copilot guide: VS Code asks for the region and the client once. */
+export const vscodeMcpJson = `{
+  "inputs": [
+    { "type": "promptString", "id": "genesyscloud-region", "description": "Region domain of the org" },
+    { "type": "promptString", "id": "genesyscloud-oauthclient-id", "description": "OAuth client ID" },
+    {
+      "type": "promptString",
+      "id": "genesyscloud-oauthclient-secret",
+      "description": "OAuth client secret",
+      "password": true
+    }
+  ],
+  "servers": {
+    "centrex": {
+      "type": "stdio",
+      "command": "centrex",
+      "args": ["mcp"],
+      "env": {
+        "GENESYSCLOUD_REGION": "\${input:genesyscloud-region}",
+        "GENESYSCLOUD_OAUTHCLIENT_ID": "\${input:genesyscloud-oauthclient-id}",
+        "GENESYSCLOUD_OAUTHCLIENT_SECRET": "\${input:genesyscloud-oauthclient-secret}"
+      }
+    }
+  }
+}`;

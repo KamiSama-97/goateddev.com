@@ -12,6 +12,8 @@ interface Props {
 
 const { lang } = Astro.props;
 const safeWrites = centrexPagePath("safe-writes", lang);
+const claudeGuide = centrexPagePath("claude", lang);
+const copilotGuide = centrexPagePath("github-copilot", lang);
 const { install, connect } = centrexCommands;
 
 const words = {
@@ -36,9 +38,9 @@ const words = {
     clientsHeading: "Which clients work",
     clientHead: ["Client", "State"],
     clients: [
-      ["Claude Code", "Supported", centrex.claudeCodeGuide],
-      ["GitHub Copilot in VS Code", "In testing", centrex.copilotGuide],
-      ["Devin (Local and CLI)", "In testing", centrex.devinGuide],
+      ["Claude Code", "Supported", claudeGuide, "Guide"],
+      ["GitHub Copilot in VS Code", "In testing", copilotGuide, "Guide"],
+      ["Devin (Local and CLI)", "In testing", centrex.devinGuide, "Guide"],
     ],
     clientsNotes: [
       "Centrex's MCP server speaks stdio only. Clients that connect only to remote MCP servers over HTTP, such as Microsoft 365 Copilot and Copilot Studio, cannot use it.",
@@ -54,8 +56,8 @@ const words = {
     safeLink: "Safe writes: plan, approve, apply",
     moreHeading: "Guides",
     links: [
-      ["Use Centrex from Claude Code", centrex.claudeCodeGuide],
-      ["Use Centrex from GitHub Copilot in VS Code", centrex.copilotGuide],
+      ["Use Claude with Genesys Cloud: step-by-step guide", claudeGuide],
+      ["Use GitHub Copilot with Genesys Cloud: step-by-step guide", copilotGuide],
       ["Use Centrex from Devin", centrex.devinGuide],
       ["Full documentation", centrex.docs],
       ["centrex on npm", centrex.npm],
@@ -82,15 +84,15 @@ const words = {
     clientsHeading: "Qué clientes funcionan",
     clientHead: ["Cliente", "Estado"],
     clients: [
-      ["Claude Code", "Compatible", centrex.claudeCodeGuide],
-      ["GitHub Copilot en VS Code", "En pruebas", centrex.copilotGuide],
-      ["Devin (Local y CLI)", "En pruebas", centrex.devinGuide],
+      ["Claude Code", "Compatible", claudeGuide, "Guía"],
+      ["GitHub Copilot en VS Code", "En pruebas", copilotGuide, "Guía"],
+      ["Devin (Local y CLI)", "En pruebas", centrex.devinGuide, "Guía (en inglés)"],
     ],
     clientsNotes: [
       "El servidor MCP de Centrex solo habla stdio. Los clientes que solo se conectan a servidores MCP remotos por HTTP, como Microsoft 365 Copilot y Copilot Studio, no pueden usarlo.",
       "Un cliente que llama a herramientas sin una persona que responda sus avisos, como el agente de código de Copilot en GitHub, solo debe recibir Centrex en modo solo lectura.",
     ],
-    guide: "Guía (en inglés)",
+    guide: "Guía",
     installHeading: "Instalar y conectar",
     installStep: "1. Instala Centrex (Node.js 22 o posterior):",
     connectStep: "2. Conéctalo a Claude Code con un cliente OAuth de tu org (grant Client Credentials):",
@@ -98,12 +100,12 @@ const words = {
     safeHeading: "Escrituras que apruebas tú",
     safe: "Las lecturas se hacen directamente con execute. Cada escritura es primero un plan que muestra qué cambiaría y no escribe nada; solo apply escribe, después de que lo apruebes en tu asistente.",
     safeLink: "Escrituras seguras: plan, aprobación y apply",
-    moreHeading: "Guías (en inglés)",
+    moreHeading: "Guías",
     links: [
-      ["Usar Centrex desde Claude Code", centrex.claudeCodeGuide],
-      ["Usar Centrex desde GitHub Copilot en VS Code", centrex.copilotGuide],
-      ["Usar Centrex desde Devin", centrex.devinGuide],
-      ["Documentación completa", centrex.docs],
+      ["Conectar Claude a Genesys Cloud: guía paso a paso", claudeGuide],
+      ["GitHub Copilot con Genesys Cloud: guía paso a paso", copilotGuide],
+      ["Usar Centrex desde Devin (en inglés)", centrex.devinGuide],
+      ["Documentación completa (en inglés)", centrex.docs],
       ["centrex en npm", centrex.npm],
     ],
   },
@@ -146,7 +148,7 @@ const words = {
     <p class="note">{words.coverNote}</p>
   </section>
 
-  <section aria-labelledby="clients-heading">
+  <section id="clients" aria-labelledby="clients-heading">
     <h2 id="clients-heading">{words.clientsHeading}</h2>
     <div class="table-wrap">
       <table>
@@ -155,11 +157,11 @@ const words = {
         </thead>
         <tbody>
           {
-            words.clients.map(([client, state, guide]) => (
+            words.clients.map(([client, state, guide, guideLabel]) => (
               <tr>
                 <th scope="row">{client}</th>
                 <td>{state}</td>
-                <td><a href={guide}>{words.guide}</a></td>
+                <td><a href={guide}>{guideLabel}</a></td>
               </tr>
             ))
           }

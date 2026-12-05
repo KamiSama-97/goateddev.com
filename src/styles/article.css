@@ -1,4 +1,4 @@
-/* ABOUTME: Styles of the Centrex text pages (MCP server, safe writes): hero, sections, tables, steps. */
+/* ABOUTME: Styles of the Centrex text pages (MCP server, safe writes, client guides): hero, tables, steps. */
 /* ABOUTME: Every rule sits under .article, so importing this file changes no other page. */
 
 .article section {
@@ -89,6 +89,33 @@
 .article .points p {
   margin: 0;
   color: var(--muted);
+}
+.article .steps li > * + * {
+  margin-top: 0.75rem;
+}
+.article .steps pre {
+  margin-bottom: 0;
+}
+.article .tag {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.article .needs,
+.article .prompts {
+  padding-left: 1.25rem;
+}
+.article .prompts li {
+  margin-bottom: 0.6rem;
+}
+.article .prompts q {
+  font-weight: 600;
 }
 .article .points {
   list-style: none;

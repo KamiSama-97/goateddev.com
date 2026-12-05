@@ -6,8 +6,13 @@ import { centrexPages } from "../src/centrex-pages.ts";
 const languages = ["en", "es"] as const;
 
 describe("centrexPages", () => {
-  it("has the MCP server and the safe writes pages", () => {
-    expect(Object.keys(centrexPages).sort()).toEqual(["mcp-server", "safe-writes"]);
+  it("has the MCP server, safe writes, Claude and GitHub Copilot pages", () => {
+    expect(Object.keys(centrexPages).sort()).toEqual(["claude", "github-copilot", "mcp-server", "safe-writes"]);
+  });
+
+  it("targets the client queries with the guides", () => {
+    expect(centrexPages.claude.en.query).toBe("Genesys Cloud Claude");
+    expect(centrexPages["github-copilot"].en.query).toBe("GitHub Copilot Genesys Cloud");
   });
 
   it("targets the main search query with the MCP server page", () => {

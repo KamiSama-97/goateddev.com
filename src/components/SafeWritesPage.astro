@@ -2,7 +2,7 @@
 // ABOUTME: "Safe writes: plan, approve, apply" page body, in English or Spanish: why it is safe to let an AI
 // ABOUTME: assistant write to a real Genesys Cloud org. Every claim follows the public "Writing safely" doc.
 import { centrexPagePath } from "../centrex-pages.ts";
-import { centrex } from "../config.ts";
+import { centrex, claudeCodeAllowList as allowList } from "../config.ts";
 import type { Lang } from "../i18n.ts";
 import "../styles/article.css";
 
@@ -12,19 +12,8 @@ interface Props {
 
 const { lang } = Astro.props;
 const mcpServer = centrexPagePath("mcp-server", lang);
-
-const allowList = `{
-  "permissions": {
-    "allow": [
-      "mcp__centrex__search",
-      "mcp__centrex__describe",
-      "mcp__centrex__execute",
-      "mcp__centrex__plan",
-      "mcp__centrex__status"
-    ],
-    "ask": ["mcp__centrex__apply"]
-  }
-}`;
+const claudeGuide = centrexPagePath("claude", lang);
+const copilotGuide = centrexPagePath("github-copilot", lang);
 
 const words = {
   en: {
@@ -59,8 +48,8 @@ const words = {
     links: [
       ["Writing safely: plan, then apply (full details)", centrex.writingSafely],
       ["Never allow-list apply", centrex.neverAllowListApply],
-      ["Use Centrex from Claude Code", centrex.claudeCodeGuide],
-      ["Use Centrex from GitHub Copilot in VS Code", centrex.copilotGuide],
+      ["Use Claude with Genesys Cloud: step-by-step guide", claudeGuide],
+      ["Use GitHub Copilot with Genesys Cloud: step-by-step guide", copilotGuide],
     ],
     mcpLink: "What Centrex is: the MCP server for Genesys Cloud",
   },
@@ -92,12 +81,12 @@ const words = {
       "Las acciones de solo lectura (search, describe, execute, status y plan) sí pueden estar permitidas. En Claude Code se ve así; nunca permitas el servidor entero (mcp__centrex o mcp__centrex__*), que incluiría apply:",
     ],
     unattended: "Un cliente que llama a herramientas sin una persona que responda sus avisos solo debe recibir Centrex con CENTREX_READ_ONLY=1.",
-    moreHeading: "Más información (en inglés)",
+    moreHeading: "Más información",
     links: [
-      ["Writing safely: plan, then apply (todos los detalles)", centrex.writingSafely],
-      ["Never allow-list apply", centrex.neverAllowListApply],
-      ["Usar Centrex desde Claude Code", centrex.claudeCodeGuide],
-      ["Usar Centrex desde GitHub Copilot en VS Code", centrex.copilotGuide],
+      ["Writing safely: plan, then apply (todos los detalles, en inglés)", centrex.writingSafely],
+      ["Never allow-list apply (en inglés)", centrex.neverAllowListApply],
+      ["Conectar Claude a Genesys Cloud: guía paso a paso", claudeGuide],
+      ["GitHub Copilot con Genesys Cloud: guía paso a paso", copilotGuide],
     ],
     mcpLink: "Qué es Centrex: el servidor MCP para Genesys Cloud",
   },

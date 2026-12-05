@@ -1,0 +1,33 @@
+---
+// ABOUTME: Numbered steps of a client guide: each step has a title, paragraphs, optional code blocks and an
+// ABOUTME: optional "not yet tested" tag. Styled by styles/article.css, inside an .article page.
+import "../styles/article.css";
+
+export type GuideStep = {
+  title: string;
+  /** Paragraphs and code blocks, in order. A string is a paragraph; { code } is a code block. */
+  body: readonly (string | { code: string })[];
+  /** Text of the tag shown when the owner has not yet followed this step against the real client. */
+  untested?: string;
+};
+
+interface Props {
+  steps: readonly GuideStep[];
+}
+
+const { steps } = Astro.props;
+---
+
+<ol class="steps">
+  {
+    steps.map((step) => (
+      <li>
+        <h3>
+          {step.title}
+          {step.untested && <span class="tag">{step.untested}</span>}
+        </h3>
+        {step.body.map((part) => (typeof part === "string" ? <p>{part}</p> : <pre><code>{part.code}</code></pre>))}
+      </li>
+    ))
+  }
+</ol>

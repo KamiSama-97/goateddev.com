@@ -1,0 +1,170 @@
+---
+// ABOUTME: "Use Claude with Genesys Cloud" guide body, in English or Spanish: from nothing to a first read of
+// ABOUTME: the org with Claude Code, and how a write looks. Steps follow the public claude-code.md doc.
+import { centrexPagePath } from "../centrex-pages.ts";
+import { centrex, centrexCommands, claudeCodeAllowList } from "../config.ts";
+import { guideWords } from "../guide-words.ts";
+import type { Lang } from "../i18n.ts";
+import GuideSteps, { type GuideStep } from "./GuideSteps.astro";
+import "../styles/article.css";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const mcpServer = centrexPagePath("mcp-server", lang);
+const safeWrites = centrexPagePath("safe-writes", lang);
+const copilotGuide = centrexPagePath("github-copilot", lang);
+const { install, connect, connectReadOnly } = centrexCommands;
+const shared = guideWords[lang];
+
+const words = {
+  en: {
+    kicker: "Centrex guide",
+    heading: "Use Claude with Genesys Cloud™",
+    lead: "A step-by-step Genesys Cloud Claude setup: from nothing to Claude Code reading your org through Centrex, an MCP server for Genesys Cloud, and what happens when you ask it to change something.",
+    needHeading: "What you need",
+    needs: ["Node.js 22 or later.", "Claude Code, installed and signed in.", shared.oauthNeed],
+    stepsHeading: "Set it up in four steps",
+    steps: [
+      shared.oauthStep,
+      {
+        title: "Install Centrex",
+        body: [
+          { code: install },
+          "To run it without installing, put npx -y centrex in place of centrex in the next step.",
+        ],
+      },
+      {
+        title: "Add Centrex to Claude Code as an MCP server",
+        body: [
+          "In a terminal, in the folder where you work, run this with your region, client ID and client secret:",
+          { code: connect },
+          "By default Claude Code adds the server for that project only. To share the setup with a team, the full guide shows a .mcp.json that reads the credentials from your environment instead of writing them in the file.",
+          "On native Windows, where centrex is an npm .cmd shim, end the command with -- cmd /c centrex mcp instead.",
+        ],
+      },
+      {
+        title: "Check the connection",
+        body: [
+          "Start Claude Code in that folder and run /mcp: centrex should be listed as connected. From a shell, claude mcp list shows the same.",
+          "Then ask Claude which org it is connected to. It calls the status tool and answers with the org, the region and the token.",
+        ],
+      },
+    ] satisfies GuideStep[],
+    approve: "Claude Code asks for your permission to call apply. That prompt is your approval: read the plan, then allow or refuse that one call.",
+    allowHeading: "Never allow-list apply",
+    allow: "The permission prompt on apply is the only moment a person approves a write. You can allow the read-only tools so Claude Code stops asking for them, but never apply, and never the whole server (mcp__centrex or mcp__centrex__*), which would include it. In your Claude Code settings:",
+    readOnly: "For a session that should only read, add CENTREX_READ_ONLY=1 to the command of step 3: plan and apply then refuse every write.",
+    links: [
+      ["Use GitHub Copilot with Genesys Cloud", copilotGuide],
+      ["Genesys Cloud MCP server: what Centrex covers and which clients work", mcpServer],
+      ["Using Centrex from Claude Code (full guide)", centrex.claudeCodeGuide],
+      ["Questions and problems", centrex.issues],
+    ],
+  },
+  es: {
+    kicker: "Guía de Centrex",
+    heading: "Conectar Claude a Genesys Cloud™",
+    lead: "Cómo conectar Claude a Genesys Cloud paso a paso: desde cero hasta Claude Code leyendo tu org con Centrex, un servidor MCP para Genesys Cloud, y qué pasa cuando le pides un cambio.",
+    needHeading: "Qué necesitas",
+    needs: ["Node.js 22 o posterior.", "Claude Code, instalado y con sesión iniciada.", shared.oauthNeed],
+    stepsHeading: "Configúralo en cuatro pasos",
+    steps: [
+      shared.oauthStep,
+      {
+        title: "Instala Centrex",
+        body: [
+          { code: install },
+          "Para usarlo sin instalar, pon npx -y centrex en lugar de centrex en el siguiente paso.",
+        ],
+      },
+      {
+        title: "Añade Centrex a Claude Code como servidor MCP",
+        body: [
+          "En una terminal, en la carpeta donde trabajas, ejecuta esto con tu región, client ID y client secret:",
+          { code: connect },
+          "Por defecto, Claude Code añade el servidor solo para ese proyecto. Para compartir la configuración con un equipo, la guía completa muestra un .mcp.json que lee las credenciales de tu entorno en lugar de escribirlas en el archivo.",
+          "En Windows nativo, donde centrex es un shim .cmd de npm, termina el comando con -- cmd /c centrex mcp.",
+        ],
+      },
+      {
+        title: "Comprueba la conexión",
+        body: [
+          "Abre Claude Code en esa carpeta y ejecuta /mcp: centrex debe aparecer como conectado. Desde una terminal, claude mcp list muestra lo mismo.",
+          "Luego pregunta a Claude a qué org está conectado. Llama a la herramienta status y responde con la org, la región y el token.",
+        ],
+      },
+    ] satisfies GuideStep[],
+    approve: "Claude Code te pide permiso para llamar a apply. Ese aviso es tu aprobación: lee el plan y luego permite o rechaza esa llamada.",
+    allowHeading: "Nunca pongas apply en la lista de permitidos",
+    allow: "El aviso de permiso sobre apply es el único momento en que una persona aprueba una escritura. Puedes permitir las herramientas de solo lectura para que Claude Code deje de preguntar por ellas, pero nunca apply, ni el servidor entero (mcp__centrex o mcp__centrex__*), que lo incluiría. En la configuración de Claude Code:",
+    readOnly: "Para una sesión que solo debe leer, añade CENTREX_READ_ONLY=1 al comando del paso 3: plan y apply rechazan entonces toda escritura.",
+    links: [
+      ["GitHub Copilot con Genesys Cloud", copilotGuide],
+      ["Servidor MCP para Genesys Cloud: qué cubre Centrex y qué clientes funcionan", mcpServer],
+      ["Using Centrex from Claude Code (guía completa, en inglés)", centrex.claudeCodeGuide],
+      ["Preguntas y problemas", centrex.issues],
+    ],
+  },
+}[lang];
+
+const writeSteps = [shared.writePlan("Claude"), words.approve, shared.writeApply];
+---
+
+<div class="wrap article">
+  <section class="hero">
+    <p class="kicker">{words.kicker}</p>
+    <h1>{words.heading}</h1>
+    <p class="lead">{words.lead}</p>
+  </section>
+
+  <section aria-labelledby="need-heading">
+    <h2 id="need-heading">{words.needHeading}</h2>
+    <ul class="needs prose">
+      {words.needs.map((need) => <li>{need}</li>)}
+    </ul>
+  </section>
+
+  <section id="setup" aria-labelledby="steps-heading">
+    <h2 id="steps-heading">{words.stepsHeading}</h2>
+    <GuideSteps steps={words.steps} />
+  </section>
+
+  <section aria-labelledby="prompts-heading">
+    <h2 id="prompts-heading">{shared.promptsHeading}</h2>
+    <p class="prose">{shared.promptsLead}</p>
+    <ul class="prompts prose">
+      {shared.prompts.map(([prompt, what]) => <li><q>{prompt}</q> <span class="note">{what}</span></li>)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="write-heading">
+    <h2 id="write-heading">{shared.writeHeading}</h2>
+    <p class="prose">{shared.writeLead} <q>{shared.writePrompt}</q></p>
+    <ol class="prose">
+      {writeSteps.map((step) => <li>{step}</li>)}
+    </ol>
+    <p><a href={safeWrites}>{shared.writeMore}</a></p>
+  </section>
+
+  <section id="never-allow-list-apply" aria-labelledby="allow-heading">
+    <h2 id="allow-heading">{words.allowHeading}</h2>
+    <div class="warning"><p>{words.allow}</p></div>
+    <pre><code>{claudeCodeAllowList}</code></pre>
+  </section>
+
+  <section aria-labelledby="read-only-heading">
+    <h2 id="read-only-heading">{shared.readOnlyHeading}</h2>
+    <p class="prose">{words.readOnly}</p>
+    <pre><code>{connectReadOnly}</code></pre>
+  </section>
+
+  <section aria-labelledby="more-heading">
+    <h2 id="more-heading">{shared.moreHeading}</h2>
+    <ul class="links">
+      {words.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
+    </ul>
+  </section>
+</div>

@@ -1,0 +1,202 @@
+---
+// ABOUTME: "Use GitHub Copilot with Genesys Cloud" guide body, in English or Spanish: Centrex in VS Code with
+// ABOUTME: Copilot Chat. Steps follow the public github-copilot.md doc; the Copilot steps are marked untested.
+import { centrexPagePath } from "../centrex-pages.ts";
+import { centrex, centrexCommands, vscodeMcpJson } from "../config.ts";
+import { guideWords } from "../guide-words.ts";
+import type { Lang } from "../i18n.ts";
+import GuideSteps, { type GuideStep } from "./GuideSteps.astro";
+import "../styles/article.css";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const mcpServer = centrexPagePath("mcp-server", lang);
+const safeWrites = centrexPagePath("safe-writes", lang);
+const claudeGuide = centrexPagePath("claude", lang);
+const { install } = centrexCommands;
+const shared = guideWords[lang];
+const untested = { en: "Not yet tested", es: "Sin probar aún" }[lang];
+
+const words = {
+  en: {
+    kicker: "Centrex guide",
+    heading: "Use GitHub Copilot with Genesys Cloud™",
+    lead: "A step-by-step GitHub Copilot Genesys Cloud setup: GitHub Copilot Chat in VS Code, in Agent mode, reading your org through Centrex, an MCP server for Genesys Cloud, with every write a plan you approve first.",
+    testing: `In testing. This setup follows the documentation of VS Code and GitHub Copilot and the public Centrex guide, but it has not yet been tested against a real Copilot. Parts marked “${untested}” may differ in your version of VS Code. If one does, please open an issue.`,
+    needHeading: "What you need",
+    needs: [
+      "Node.js 22 or later.",
+      "VS Code with GitHub Copilot, signed in.",
+      "With a Copilot Business or Copilot Enterprise seat: an admin of your GitHub organization or enterprise must turn on the MCP servers in Copilot policy. Until then Copilot uses no MCP server.",
+      shared.oauthNeed,
+    ],
+    stepsHeading: "Set it up in five steps",
+    steps: [
+      shared.oauthStep,
+      { title: "Install Centrex", body: [{ code: install }] },
+      {
+        title: "Add Centrex to your project in .vscode/mcp.json",
+        untested,
+        body: [
+          "Create the file .vscode/mcp.json in your project with this content. It holds no credentials:",
+          { code: vscodeMcpJson },
+          "On native Windows, where centrex is an npm .cmd shim, use \"command\": \"cmd\" and \"args\": [\"/c\", \"centrex\", \"mcp\"].",
+        ],
+      },
+      {
+        title: "Start the server and give it your credentials",
+        untested,
+        body: [
+          "Start the centrex server from VS Code. The first time it starts, VS Code asks for the region, the client ID and the client secret, and keeps them in its secret storage, never in the file.",
+        ],
+      },
+      {
+        title: "Ask Copilot Chat, in Agent mode",
+        untested,
+        body: [
+          "Open Copilot Chat, choose Agent mode, and ask which org you are connected to. Copilot calls Centrex's status tool, which answers with the org, the region and the token.",
+        ],
+      },
+    ] satisfies GuideStep[],
+    approve: "VS Code asks before each MCP tool call, so it asks before apply. That confirmation is your approval: read the plan, then allow that one call or skip it.",
+    allowHeading: "Approve every apply one call at a time",
+    allow: "The confirmation on apply is the only moment a person approves a write. The read-only tools can be allowed for the session or always, but apply never: not for the session, not for the project, not always, and not through the setting that approves every tool, which would include it.",
+    readOnly: "For a session that should only read, add \"CENTREX_READ_ONLY\": \"1\" to env in .vscode/mcp.json: plan and apply then refuse every write.",
+    otherHeading: "Other Copilot clients",
+    others: [
+      "A client that calls tools with no person to answer its prompts, like the Copilot coding agent on GitHub, must get Centrex only with CENTREX_READ_ONLY=1.",
+      "Microsoft 365 Copilot and Copilot Studio connect only to remote MCP servers over HTTP. Centrex's MCP server speaks stdio only, so they cannot use it.",
+    ],
+    links: [
+      ["Use Claude with Genesys Cloud", claudeGuide],
+      ["Genesys Cloud MCP server: what Centrex covers and which clients work", mcpServer],
+      ["Using Centrex from GitHub Copilot (full guide)", centrex.copilotGuide],
+      ["Questions and problems", centrex.issues],
+    ],
+  },
+  es: {
+    kicker: "Guía de Centrex",
+    heading: "GitHub Copilot con Genesys Cloud™",
+    lead: "Cómo usar GitHub Copilot con Genesys Cloud paso a paso: GitHub Copilot Chat en VS Code, en modo Agent, leyendo tu org con Centrex, un servidor MCP para Genesys Cloud, y cada escritura es un plan que apruebas antes.",
+    testing: `En pruebas. Esta configuración sigue la documentación de VS Code y GitHub Copilot y la guía pública de Centrex, pero todavía no se ha probado con un Copilot real. Las partes marcadas “${untested}” pueden ser distintas en tu versión de VS Code. Si alguna lo es, abre una incidencia, por favor.`,
+    needHeading: "Qué necesitas",
+    needs: [
+      "Node.js 22 o posterior.",
+      "VS Code con GitHub Copilot, con sesión iniciada.",
+      "Con una licencia de Copilot Business o Copilot Enterprise: un administrador de tu organización o empresa de GitHub tiene que activar la política MCP servers in Copilot. Hasta entonces, Copilot no usa ningún servidor MCP.",
+      shared.oauthNeed,
+    ],
+    stepsHeading: "Configúralo en cinco pasos",
+    steps: [
+      shared.oauthStep,
+      { title: "Instala Centrex", body: [{ code: install }] },
+      {
+        title: "Añade Centrex a tu proyecto en .vscode/mcp.json",
+        untested,
+        body: [
+          "Crea el archivo .vscode/mcp.json en tu proyecto con este contenido. No guarda credenciales:",
+          { code: vscodeMcpJson },
+          "En Windows nativo, donde centrex es un shim .cmd de npm, usa \"command\": \"cmd\" y \"args\": [\"/c\", \"centrex\", \"mcp\"].",
+        ],
+      },
+      {
+        title: "Arranca el servidor y dale tus credenciales",
+        untested,
+        body: [
+          "Arranca el servidor centrex desde VS Code. La primera vez, VS Code pide la región, el client ID y el client secret, y los guarda en su almacén de secretos, nunca en el archivo.",
+        ],
+      },
+      {
+        title: "Pregunta a Copilot Chat, en modo Agent",
+        untested,
+        body: [
+          "Abre Copilot Chat, elige el modo Agent y pregunta a qué org estás conectado. Copilot llama a la herramienta status de Centrex, que responde con la org, la región y el token.",
+        ],
+      },
+    ] satisfies GuideStep[],
+    approve: "VS Code pregunta antes de cada llamada a una herramienta MCP, así que pregunta antes de apply. Esa confirmación es tu aprobación: lee el plan y luego permite esa llamada o sáltala.",
+    allowHeading: "Aprueba cada apply de una en una",
+    allow: "La confirmación sobre apply es el único momento en que una persona aprueba una escritura. Las herramientas de solo lectura se pueden permitir para la sesión o siempre, pero apply nunca: ni para la sesión, ni para el proyecto, ni siempre, ni con el ajuste que aprueba todas las herramientas, que lo incluiría.",
+    readOnly: "Para una sesión que solo debe leer, añade \"CENTREX_READ_ONLY\": \"1\" a env en .vscode/mcp.json: plan y apply rechazan entonces toda escritura.",
+    otherHeading: "Otros clientes de Copilot",
+    others: [
+      "Un cliente que llama a herramientas sin una persona que responda sus avisos, como el agente de código de Copilot en GitHub, solo debe recibir Centrex con CENTREX_READ_ONLY=1.",
+      "Microsoft 365 Copilot y Copilot Studio solo se conectan a servidores MCP remotos por HTTP. El servidor MCP de Centrex solo habla stdio, así que no pueden usarlo.",
+    ],
+    links: [
+      ["Conectar Claude a Genesys Cloud", claudeGuide],
+      ["Servidor MCP para Genesys Cloud: qué cubre Centrex y qué clientes funcionan", mcpServer],
+      ["Using Centrex from GitHub Copilot (guía completa, en inglés)", centrex.copilotGuide],
+      ["Preguntas y problemas", centrex.issues],
+    ],
+  },
+}[lang];
+
+const writeSteps = [shared.writePlan("Copilot"), words.approve, shared.writeApply];
+---
+
+<div class="wrap article">
+  <section class="hero">
+    <p class="kicker">{words.kicker}</p>
+    <h1>{words.heading}</h1>
+    <p class="lead">{words.lead}</p>
+  </section>
+
+  <section>
+    <div class="warning"><p>{words.testing}</p></div>
+  </section>
+
+  <section aria-labelledby="need-heading">
+    <h2 id="need-heading">{words.needHeading}</h2>
+    <ul class="needs prose">
+      {words.needs.map((need) => <li>{need}</li>)}
+    </ul>
+  </section>
+
+  <section id="setup" aria-labelledby="steps-heading">
+    <h2 id="steps-heading">{words.stepsHeading}</h2>
+    <GuideSteps steps={words.steps} />
+  </section>
+
+  <section aria-labelledby="prompts-heading">
+    <h2 id="prompts-heading">{shared.promptsHeading}</h2>
+    <p class="prose">{shared.promptsLead}</p>
+    <ul class="prompts prose">
+      {shared.prompts.map(([prompt, what]) => <li><q>{prompt}</q> <span class="note">{what}</span></li>)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="write-heading">
+    <h2 id="write-heading">{shared.writeHeading} <span class="tag">{untested}</span></h2>
+    <p class="prose">{shared.writeLead} <q>{shared.writePrompt}</q></p>
+    <ol class="prose">
+      {writeSteps.map((step) => <li>{step}</li>)}
+    </ol>
+    <p><a href={safeWrites}>{shared.writeMore}</a></p>
+  </section>
+
+  <section id="approve-apply" aria-labelledby="allow-heading">
+    <h2 id="allow-heading">{words.allowHeading}</h2>
+    <div class="warning"><p>{words.allow}</p></div>
+  </section>
+
+  <section aria-labelledby="read-only-heading">
+    <h2 id="read-only-heading">{shared.readOnlyHeading}</h2>
+    <p class="prose">{words.readOnly}</p>
+  </section>
+
+  <section aria-labelledby="other-heading">
+    <h2 id="other-heading">{words.otherHeading}</h2>
+    {words.others.map((other) => <p class="prose">{other}</p>)}
+  </section>
+
+  <section aria-labelledby="more-heading">
+    <h2 id="more-heading">{shared.moreHeading}</h2>
+    <ul class="links">
+      {words.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
+    </ul>
+  </section>
+</div>

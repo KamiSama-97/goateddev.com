@@ -1,0 +1,13 @@
+---
+// ABOUTME: "Use Claude with Genesys Cloud" guide in Spanish, at /es/centrex/claude/.
+// ABOUTME: Body in components/ClaudeGuidePage.astro; title and description in centrex-pages.ts.
+import { centrexPages } from "../../../../centrex-pages.ts";
+import ClaudeGuidePage from "../../../../components/ClaudeGuidePage.astro";
+import Base from "../../../../layouts/Base.astro";
+
+const { title, description } = centrexPages["claude"].es;
+---
+
+<Base title={title} description={description}>
+  <ClaudeGuidePage lang="es" />
+</Base>

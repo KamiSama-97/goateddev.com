@@ -13,6 +13,8 @@ interface Props {
 const { lang } = Astro.props;
 const mcpServer = centrexPagePath("mcp-server", lang);
 const safeWrites = centrexPagePath("safe-writes", lang);
+const claudeGuide = centrexPagePath("claude", lang);
+const copilotGuide = centrexPagePath("github-copilot", lang);
 const { install, connect } = centrexCommands;
 
 const words = {
@@ -24,8 +26,11 @@ const words = {
     installStep: "1. Install Centrex (Node.js 22 or later):",
     connectStep:
       "2. Connect it to Claude Code with an OAuth client of your org (Client Credentials grant):",
-    otherClients: "Using GitHub Copilot in VS Code or another client?",
-    otherClientsLink: "See the client guides",
+    guides: [
+      ["Step by step with Claude", claudeGuide],
+      ["Using GitHub Copilot in VS Code instead?", copilotGuide],
+      ["Other clients", `${mcpServer}#clients`],
+    ],
     videoHeading: "See it working",
     safeHeading: "Why it is safe to hand to an AI assistant",
     safe: [
@@ -38,6 +43,8 @@ const words = {
     links: [
       ["Genesys Cloud MCP server: what Centrex covers and which clients work", mcpServer],
       ["Safe writes: plan, approve, apply", safeWrites],
+      ["Use Claude with Genesys Cloud: step-by-step guide", claudeGuide],
+      ["Use GitHub Copilot with Genesys Cloud: step-by-step guide", copilotGuide],
       ["Documentation", centrex.docs],
       ["Writing safely: plan, then apply", centrex.writingSafely],
       ["centrex on npm", centrex.npm],
@@ -53,8 +60,11 @@ const words = {
     installStep: "1. Instala Centrex (Node.js 22 o posterior):",
     connectStep:
       "2. Conéctalo a Claude Code con un cliente OAuth de tu org (grant Client Credentials):",
-    otherClients: "¿Usas GitHub Copilot en VS Code u otro cliente?",
-    otherClientsLink: "Mira las guías por cliente",
+    guides: [
+      ["Paso a paso con Claude", claudeGuide],
+      ["¿Usas GitHub Copilot en VS Code?", copilotGuide],
+      ["Otros clientes", `${mcpServer}#clients`],
+    ],
     videoHeading: "Míralo funcionando",
     safeHeading: "Por qué es seguro dárselo a un asistente de IA",
     safe: [
@@ -67,6 +77,8 @@ const words = {
     links: [
       ["Servidor MCP para Genesys Cloud: qué cubre Centrex y qué clientes funcionan", mcpServer],
       ["Escrituras seguras: plan, aprobación y apply", safeWrites],
+      ["Conectar Claude a Genesys Cloud: guía paso a paso", claudeGuide],
+      ["GitHub Copilot con Genesys Cloud: guía paso a paso", copilotGuide],
       ["Documentación (en inglés)", centrex.docs],
       ["Escribir con seguridad: plan y apply (en inglés)", centrex.writingSafely],
       ["centrex en npm", centrex.npm],
@@ -91,7 +103,7 @@ const words = {
     <p>{words.connectStep}</p>
     <pre><code>{connect}</code></pre>
     <p class="note">
-      {words.otherClients} <a href={`${centrex.docs}#connect-it-to-your-agent`}>{words.otherClientsLink}</a>.
+      {words.guides.map(([label, href], index) => <>{index > 0 && " · "}<a href={href}>{label}</a></>)}
     </p>
   </section>
 
