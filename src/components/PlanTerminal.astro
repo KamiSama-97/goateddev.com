@@ -1,14 +1,18 @@
 ---
-// ABOUTME: Terminal window on the Centrex landing page that plays five short conversations in a loop: a write
-// ABOUTME: that is approved, a read, a write that is declined, read-only mode and a stale plan. Illustration only.
+// ABOUTME: Chat window on the Centrex landing page that plays five conversations in a loop: a user's roles, a
+// ABOUTME: write that is approved, a flow review, a call that was not routed, and a stale plan. Illustration only.
 import type { Lang } from "../i18n.ts";
 
 interface Props {
   lang: Lang;
 }
 
-/** What a line is: it decides the colour, the prefix and whether the line is typed out. */
-type Kind = "user" | "tool" | "out" | "minus" | "plus" | "ask" | "ok" | "bad" | "gap";
+/**
+ * What a line is: it decides the colour, the prefix and whether the line is typed out.
+ * "say" is the assistant speaking, "warn" its main finding, and "table" a table whose text holds one row per
+ * line and one cell per "|", the first row being the header.
+ */
+type Kind = "user" | "say" | "warn" | "tool" | "out" | "table" | "minus" | "plus" | "ask" | "ok" | "bad" | "gap";
 /** One line: its kind, its text, the pause after it in ms, and for "ask" the answer typed after the pause. */
 type Line = readonly [kind: Kind, text: string, pause: number, answer?: string];
 /** One conversation: the lines of a single request, from the question to its outcome. */
@@ -17,162 +21,255 @@ type Scene = readonly Line[];
 const { lang } = Astro.props;
 const words = {
   en: {
-    label: "Examples: five requests and how Centrex answers each",
+    label: "Examples: five requests and how Claude answers each with Centrex",
     title: "claude · centrex mcp",
     you: "you",
+    titles: [
+      "The roles of a user",
+      "A write you approve",
+      "Review of a flow",
+      "A call that was not routed",
+      "A plan that went stale",
+    ],
     scenes: [
       [
-        ["user", "Rename the queue “Support L1” to “Support Tier 1”", 900],
+        ["user", "Which roles does Alexis Bermúdez have?", 900],
         ["gap", "", 200],
-        ["tool", 'centrex search "routing queue"', 500],
-        ["out", "  → getRoutingQueues · putRoutingQueue · 6 more", 500],
-        ["tool", "centrex plan putRoutingQueue", 700],
-        ["out", "  plan p_7f3a · nothing written yet", 250],
-        ["minus", '  - name: "Support L1"', 200],
-        ["plus", '  + name: "Support Tier 1"', 200],
-        ["out", "  permissions: routing:queue:edit", 700],
+        ["tool", 'centrex search "roles of a user"', 400],
+        ["out", "  └ recipe full-user · getUserRoles · getAuthorizationSubject", 500],
+        ["tool", "centrex describe getAuthorizationSubject", 400],
+        ["out", "  └ GET · read · needs authorization:grant:view", 500],
+        ["tool", "centrex execute postUsersSearch", 400],
+        ["out", "  └ 1 user · Alexis Bermúdez", 400],
+        ["tool", "centrex execute getAuthorizationSubject", 400],
+        ["out", "  └ 3 roles granted · 2 divisions", 400],
+        ["tool", "centrex execute getAuthorizationRole  ×3", 400],
+        ["out", "  └ permissions of the 3 roles read and compared", 600],
+        ["gap", "", 200],
+        ["say", "Alexis has 3 roles:", 300],
+        ["table", "Role|Division|Permissions\nMaster Admin|All divisions|1,412\nSupervisor|Madrid|96\nQuality Evaluator|Madrid|23", 1800],
+        ["warn", "Two of them are redundant: all 119 permissions of Supervisor and Quality Evaluator are already in Master Admin, which also applies to every division.", 2200],
+        ["say", "You can remove both and Alexis loses nothing. If Alexis does not need to administer the org, do the opposite: remove Master Admin and keep the other two. Shall I prepare a plan?", 4500],
+      ],
+      [
+        ["user", "Remove the two redundant roles from Alexis", 900],
+        ["gap", "", 200],
+        ["tool", "centrex plan putUserRoles", 600],
+        ["out", "  └ plan p_7f3a · nothing written yet", 300],
+        ["out", "  roles of Alexis Bermúdez", 200],
+        ["minus", "  - Supervisor · Madrid", 200],
+        ["minus", "  - Quality Evaluator · Madrid", 200],
+        ["out", "    Master Admin · all divisions · unchanged", 200],
+        ["out", "  needs authorization:grant:add", 700],
         ["gap", "", 100],
-        ["ask", "Apply plan p_7f3a? [y/N] ", 1300, "y"],
+        ["say", "This is the plan: Alexis loses the roles Supervisor and Quality Evaluator and keeps Master Admin, so no permission is lost. Nothing is written until you approve it.", 1500],
+        ["ask", "Claude wants to use centrex apply. Allow? [y/N] ", 1500, "y"],
         ["tool", "centrex apply p_7f3a", 700],
-        ["ok", "  ✓ written · re-read · confirmed: true", 300],
-        ["out", "  logged in apply-log.jsonl", 0],
+        ["ok", "  ✓ written · re-read · confirmed: true", 500],
+        ["say", "Done. Alexis now has one role, Master Admin. The change is logged in apply-log.jsonl.", 4000],
       ],
       [
-        ["user", "How many agents are in the Billing queue?", 900],
+        ["user", "Review the flow “Support Inbound” and tell me what is wrong with it", 900],
         ["gap", "", 200],
-        ["tool", 'centrex search "queue members"', 500],
-        ["out", "  → getRoutingQueueMembers · 3 more", 500],
-        ["tool", "centrex describe getRoutingQueueMembers", 500],
-        ["out", "  GET · read · needs queueId", 600],
-        ["tool", "centrex execute getRoutingQueueMembers", 800],
-        ["ok", "  ✓ 14 members", 300],
-        ["out", "  a read runs directly: no plan, nothing to approve", 0],
+        ["tool", 'centrex search "architect flow outline"', 400],
+        ["out", "  └ flowOutline · flowVariables · recipe flow-classification", 500],
+        ["tool", "centrex execute flowOutline", 500],
+        ["out", "  └ inbound call flow · v14 · 3 menus · 2 data actions · 4 transfers", 500],
+        ["tool", "centrex execute postAnalyticsFlowsAggregatesQuery", 500],
+        ["out", "  └ last 7 days · 3,480 calls · 212 end inside the flow", 700],
+        ["gap", "", 200],
+        ["say", "The flow works, but it has 4 weak points:", 300],
+        ["table", "#|Where|Problem\n1|Data action “Find customer”|No failure or timeout path: if the CRM does not answer, the call is dropped\n2|Main menu|After 3 tries with no input it hangs up instead of going to an agent\n3|Schedule|Holidays are not checked: on 25 December it would queue calls with no agents\n4|Transfer to “Support L2”|Asks for the skill “Advanced”, which only 2 agents have", 2500],
+        ["warn", "Points 1 and 2 explain the 212 calls (6%) that end inside the flow and never reach a queue.", 2000],
+        ["say", "I would start with point 1: a failure path that transfers to Support L1. Shall I export the flow and prepare the change as a plan?", 4500],
       ],
       [
-        ["user", "Delete the wrap-up code “Test”", 900],
+        ["user", "Yesterday at 10:14 a call waited 6 minutes in Support and nobody answered. Marta was free. What happened?", 900],
         ["gap", "", 200],
-        ["tool", "centrex plan deleteRoutingWrapupcode", 700],
-        ["out", "  plan p_c41e · nothing written yet", 250],
-        ["minus", '  - wrap-up code "Test"', 200],
-        ["out", "  permissions: routing:wrapupCode:delete", 700],
+        ["tool", 'centrex search "conversation detail"', 400],
+        ["out", "  └ recipe conversation-detail-readings · getAnalyticsConversationDetails", 500],
+        ["tool", "centrex execute postAnalyticsConversationsDetailsQuery", 400],
+        ["out", "  └ 1 call · 10:14 · queue Support · tAbandon 6 min 02 s", 400],
+        ["tool", "centrex execute getAnalyticsConversationDetails", 400],
+        ["out", "  └ flow “Support Inbound” → queue Support · skills requested: Spanish, Voice", 400],
+        ["tool", "centrex execute getRoutingQueueMembers", 400],
+        ["out", "  └ Marta Ruiz · member · joined", 400],
+        ["tool", "centrex execute postAnalyticsUsersDetailsQuery", 400],
+        ["out", "  └ Marta Ruiz · On Queue, idle · 09:58 to 10:31", 400],
+        ["tool", "centrex execute getUserRoutingskills", 400],
+        ["out", "  └ Marta Ruiz · skills: Spanish, Chat", 700],
+        ["gap", "", 200],
+        ["say", "The call was not lost: it could never go to Marta. I followed it step by step:", 300],
+        ["table", "Step|Result\nFlow “Support Inbound”|✓ Transfers to queue Support, asking for the skills Spanish and Voice\nQueue Support|✓ Marta is a member and is joined\nStatus at 10:14|✓ On Queue and idle from 09:58 to 10:31\nMarta's skills|✗ Spanish and Chat. Voice is missing", 2500],
+        ["warn", "Cause: the queue requires every requested skill and the flow asks for “Voice”. Without it Marta was not a candidate for that call, even while idle. Only 2 agents have “Voice” and both were busy.", 2500],
+        ["say", "Fixes: 1) give Marta the skill Voice, if she should take voice calls; 2) remove that skill from the transfer in the flow, if it is not needed; 3) as a safety net, Bullseye routing that stops requiring it after 60 s. Shall I prepare the plan for the first one?", 5000],
+      ],
+      [
+        ["user", "Yes, give Marta the skill Voice", 900],
+        ["gap", "", 200],
+        ["tool", "centrex plan postUserRoutingskills", 600],
+        ["out", "  └ plan p_9b20 · nothing written yet", 300],
+        ["out", "  skills of Marta Ruiz", 200],
+        ["plus", "  + Voice · proficiency 3", 200],
+        ["out", "  needs routing:skill:assign", 700],
         ["gap", "", 100],
-        ["ask", "Apply plan p_c41e? [y/N] ", 1500, "N"],
-        ["bad", "  ✗ not approved · nothing written", 300],
-        ["out", "  the wrap-up code is still there", 0],
-      ],
-      [
-        ["user", "Add Ana García to the Sales queue", 900],
-        ["gap", "", 200],
-        ["tool", "centrex status", 500],
-        ["out", "  connected · read-only mode: on", 500],
-        ["tool", 'centrex search "add queue member"', 500],
-        ["out", "  → postRoutingQueueMembers · 2 more", 500],
-        ["tool", "centrex plan postRoutingQueueMembers", 800],
-        ["bad", "  ✗ refused · read-only mode", 400],
-        ["out", "  no plan made, nothing written", 250],
-        ["out", "  refusal logged", 0],
-      ],
-      [
-        ["user", "Set the Sales queue's ACW timeout to 30 seconds", 900],
-        ["gap", "", 200],
-        ["tool", "centrex plan putRoutingQueue", 700],
-        ["out", "  plan p_9b20 · nothing written yet", 250],
-        ["minus", "  - acwSettings.timeoutMs: 60000", 200],
-        ["plus", "  + acwSettings.timeoutMs: 30000", 700],
-        ["gap", "", 100],
-        ["ask", "Apply plan p_9b20? [y/N] ", 1300, "y"],
-        ["tool", "centrex apply p_9b20", 800],
-        ["bad", "  ✗ the queue changed after the plan", 400],
-        ["out", "  nothing written · plan again to see it as it is now", 0],
+        ["say", "Plan ready: Marta gets the skill Voice with proficiency 3. Her other skills stay as they are.", 1200],
+        ["ask", "Claude wants to use centrex apply. Allow? [y/N] ", 1500, "y"],
+        ["tool", "centrex apply p_9b20", 700],
+        ["bad", "  ✗ refused · Marta's skills changed after the plan", 400],
+        ["out", "  nothing written", 500],
+        ["tool", "centrex execute getUserRoutingskills", 400],
+        ["out", "  └ Marta Ruiz · skills: Spanish, Chat, Voice (proficiency 4)", 700],
+        ["say", "Nothing was written: someone gave Marta the skill Voice 2 minutes ago, with proficiency 4. She can already take those calls, so the change is no longer needed.", 4500],
       ],
     ],
   },
   es: {
-    label: "Ejemplos: cinco peticiones y cómo responde Centrex a cada una",
+    label: "Ejemplos: cinco peticiones y cómo responde Claude a cada una con Centrex",
     title: "claude · centrex mcp",
     you: "tú",
+    titles: [
+      "Los roles de un usuario",
+      "Una escritura que apruebas",
+      "Revisión de un flujo",
+      "Una llamada que no se enrutó",
+      "Un plan que quedó obsoleto",
+    ],
     scenes: [
       [
-        ["user", "Renombra la cola «Soporte N1» a «Support Tier 1»", 900],
+        ["user", "¿Qué roles tiene Alexis Bermúdez?", 900],
         ["gap", "", 200],
-        ["tool", 'centrex search "routing queue"', 500],
-        ["out", "  → getRoutingQueues · putRoutingQueue · 6 más", 500],
-        ["tool", "centrex plan putRoutingQueue", 700],
-        ["out", "  plan p_7f3a · aún no se ha escrito nada", 250],
-        ["minus", '  - name: "Soporte N1"', 200],
-        ["plus", '  + name: "Support Tier 1"', 200],
-        ["out", "  permisos: routing:queue:edit", 700],
+        ["tool", 'centrex search "roles de un usuario"', 400],
+        ["out", "  └ receta full-user · getUserRoles · getAuthorizationSubject", 500],
+        ["tool", "centrex describe getAuthorizationSubject", 400],
+        ["out", "  └ GET · lectura · necesita authorization:grant:view", 500],
+        ["tool", "centrex execute postUsersSearch", 400],
+        ["out", "  └ 1 usuario · Alexis Bermúdez", 400],
+        ["tool", "centrex execute getAuthorizationSubject", 400],
+        ["out", "  └ 3 roles concedidos · 2 divisiones", 400],
+        ["tool", "centrex execute getAuthorizationRole  ×3", 400],
+        ["out", "  └ permisos de los 3 roles leídos y comparados", 600],
+        ["gap", "", 200],
+        ["say", "Alexis tiene 3 roles:", 300],
+        ["table", "Rol|División|Permisos\nMaster Admin|Todas las divisiones|1.412\nSupervisor|Madrid|96\nEvaluador de calidad|Madrid|23", 1800],
+        ["warn", "Dos sobran: los 119 permisos de Supervisor y Evaluador de calidad ya están en Master Admin, que además se aplica a todas las divisiones.", 2200],
+        ["say", "Puedes quitar los dos y Alexis no pierde nada. Si Alexis no necesita administrar la org, haz lo contrario: quita Master Admin y deja los otros dos. ¿Preparo un plan?", 4500],
+      ],
+      [
+        ["user", "Quítale a Alexis los dos roles que sobran", 900],
+        ["gap", "", 200],
+        ["tool", "centrex plan putUserRoles", 600],
+        ["out", "  └ plan p_7f3a · aún no se ha escrito nada", 300],
+        ["out", "  roles de Alexis Bermúdez", 200],
+        ["minus", "  - Supervisor · Madrid", 200],
+        ["minus", "  - Evaluador de calidad · Madrid", 200],
+        ["out", "    Master Admin · todas las divisiones · sin cambios", 200],
+        ["out", "  necesita authorization:grant:add", 700],
         ["gap", "", 100],
-        ["ask", "¿Aplicar el plan p_7f3a? [s/N] ", 1300, "s"],
+        ["say", "Este es el plan: Alexis pierde los roles Supervisor y Evaluador de calidad y conserva Master Admin, así que no pierde ningún permiso. No se escribe nada hasta que lo apruebes.", 1500],
+        ["ask", "Claude quiere usar centrex apply. ¿Permitir? [s/N] ", 1500, "s"],
         ["tool", "centrex apply p_7f3a", 700],
-        ["ok", "  ✓ escrito · releído · confirmed: true", 300],
-        ["out", "  anotado en apply-log.jsonl", 0],
+        ["ok", "  ✓ escrito · releído · confirmed: true", 500],
+        ["say", "Hecho. Alexis tiene ahora un solo rol, Master Admin. El cambio queda anotado en apply-log.jsonl.", 4000],
       ],
       [
-        ["user", "¿Cuántos agentes hay en la cola Facturación?", 900],
+        ["user", "Revisa el flujo «Entrada Soporte» y dime qué le falla", 900],
         ["gap", "", 200],
-        ["tool", 'centrex search "queue members"', 500],
-        ["out", "  → getRoutingQueueMembers · 3 más", 500],
-        ["tool", "centrex describe getRoutingQueueMembers", 500],
-        ["out", "  GET · lectura · necesita queueId", 600],
-        ["tool", "centrex execute getRoutingQueueMembers", 800],
-        ["ok", "  ✓ 14 miembros", 300],
-        ["out", "  una lectura se hace directamente: sin plan, nada que aprobar", 0],
+        ["tool", 'centrex search "esquema de un flujo de architect"', 400],
+        ["out", "  └ flowOutline · flowVariables · receta flow-classification", 500],
+        ["tool", "centrex execute flowOutline", 500],
+        ["out", "  └ flujo de llamadas entrantes · v14 · 3 menús · 2 acciones de datos · 4 transferencias", 500],
+        ["tool", "centrex execute postAnalyticsFlowsAggregatesQuery", 500],
+        ["out", "  └ últimos 7 días · 3.480 llamadas · 212 terminan dentro del flujo", 700],
+        ["gap", "", 200],
+        ["say", "El flujo funciona, pero tiene 4 puntos débiles:", 300],
+        ["table", "#|Dónde|Problema\n1|Acción de datos «Buscar cliente»|Sin salida de fallo ni de timeout: si el CRM no responde, la llamada se corta\n2|Menú principal|Tras 3 intentos sin pulsar nada, cuelga en vez de pasar a un agente\n3|Horario|No comprueba festivos: el 25 de diciembre encolaría llamadas sin agentes\n4|Transferencia a «Soporte N2»|Pide el skill «Avanzado», que solo tienen 2 agentes", 2500],
+        ["warn", "Los puntos 1 y 2 explican las 212 llamadas (6 %) que terminan dentro del flujo y nunca llegan a una cola.", 2000],
+        ["say", "Empezaría por el punto 1: una salida de fallo que transfiera a Soporte N1. ¿Exporto el flujo y preparo el cambio como plan?", 4500],
       ],
       [
-        ["user", "Borra el código de cierre «Test»", 900],
+        ["user", "Ayer a las 10:14 una llamada esperó 6 minutos en Soporte y nadie la atendió. Marta estaba libre. ¿Qué pasó?", 900],
         ["gap", "", 200],
-        ["tool", "centrex plan deleteRoutingWrapupcode", 700],
-        ["out", "  plan p_c41e · aún no se ha escrito nada", 250],
-        ["minus", '  - código de cierre "Test"', 200],
-        ["out", "  permisos: routing:wrapupCode:delete", 700],
+        ["tool", 'centrex search "detalle de una conversación"', 400],
+        ["out", "  └ receta conversation-detail-readings · getAnalyticsConversationDetails", 500],
+        ["tool", "centrex execute postAnalyticsConversationsDetailsQuery", 400],
+        ["out", "  └ 1 llamada · 10:14 · cola Soporte · tAbandon 6 min 02 s", 400],
+        ["tool", "centrex execute getAnalyticsConversationDetails", 400],
+        ["out", "  └ flujo «Entrada Soporte» → cola Soporte · skills pedidos: Español, Voz", 400],
+        ["tool", "centrex execute getRoutingQueueMembers", 400],
+        ["out", "  └ Marta Ruiz · miembro · activada en la cola", 400],
+        ["tool", "centrex execute postAnalyticsUsersDetailsQuery", 400],
+        ["out", "  └ Marta Ruiz · En cola, libre · de 09:58 a 10:31", 400],
+        ["tool", "centrex execute getUserRoutingskills", 400],
+        ["out", "  └ Marta Ruiz · skills: Español, Chat", 700],
+        ["gap", "", 200],
+        ["say", "La llamada no se perdió: nunca pudo ir a Marta. La he seguido paso a paso:", 300],
+        ["table", "Paso|Resultado\nFlujo «Entrada Soporte»|✓ Transfiere a la cola Soporte y pide los skills Español y Voz\nCola Soporte|✓ Marta es miembro y está activada\nEstado a las 10:14|✓ En cola y libre de 09:58 a 10:31\nSkills de Marta|✗ Español y Chat. Falta Voz", 2500],
+        ["warn", "Causa: la cola exige todos los skills pedidos y el flujo pide «Voz». Sin él Marta no era candidata para esa llamada, aunque estuviera libre. Solo 2 agentes tienen «Voz» y los dos estaban ocupados.", 2500],
+        ["say", "Soluciones: 1) dar a Marta el skill Voz, si debe atender llamadas de voz; 2) quitar ese skill de la transferencia del flujo, si no hace falta; 3) como red de seguridad, routing Bullseye que deje de exigirlo a los 60 s. ¿Preparo el plan de la primera?", 5000],
+      ],
+      [
+        ["user", "Sí, dale a Marta el skill Voz", 900],
+        ["gap", "", 200],
+        ["tool", "centrex plan postUserRoutingskills", 600],
+        ["out", "  └ plan p_9b20 · aún no se ha escrito nada", 300],
+        ["out", "  skills de Marta Ruiz", 200],
+        ["plus", "  + Voz · nivel 3", 200],
+        ["out", "  necesita routing:skill:assign", 700],
         ["gap", "", 100],
-        ["ask", "¿Aplicar el plan p_c41e? [s/N] ", 1500, "N"],
-        ["bad", "  ✗ no aprobado · no se ha escrito nada", 300],
-        ["out", "  el código de cierre sigue ahí", 0],
-      ],
-      [
-        ["user", "Añade a Ana García a la cola Ventas", 900],
-        ["gap", "", 200],
-        ["tool", "centrex status", 500],
-        ["out", "  conectado · modo solo lectura: activado", 500],
-        ["tool", 'centrex search "add queue member"', 500],
-        ["out", "  → postRoutingQueueMembers · 2 más", 500],
-        ["tool", "centrex plan postRoutingQueueMembers", 800],
-        ["bad", "  ✗ rechazado · modo solo lectura", 400],
-        ["out", "  no se ha hecho plan, no se ha escrito nada", 250],
-        ["out", "  rechazo anotado", 0],
-      ],
-      [
-        ["user", "Pon el tiempo de ACW de la cola Ventas en 30 segundos", 900],
-        ["gap", "", 200],
-        ["tool", "centrex plan putRoutingQueue", 700],
-        ["out", "  plan p_9b20 · aún no se ha escrito nada", 250],
-        ["minus", "  - acwSettings.timeoutMs: 60000", 200],
-        ["plus", "  + acwSettings.timeoutMs: 30000", 700],
-        ["gap", "", 100],
-        ["ask", "¿Aplicar el plan p_9b20? [s/N] ", 1300, "s"],
-        ["tool", "centrex apply p_9b20", 800],
-        ["bad", "  ✗ la cola cambió después del plan", 400],
-        ["out", "  no se ha escrito nada · haz otro plan para verla como está ahora", 0],
+        ["say", "Plan listo: Marta recibe el skill Voz con nivel 3. Sus otros skills quedan como están.", 1200],
+        ["ask", "Claude quiere usar centrex apply. ¿Permitir? [s/N] ", 1500, "s"],
+        ["tool", "centrex apply p_9b20", 700],
+        ["bad", "  ✗ rechazado · los skills de Marta cambiaron después del plan", 400],
+        ["out", "  no se ha escrito nada", 500],
+        ["tool", "centrex execute getUserRoutingskills", 400],
+        ["out", "  └ Marta Ruiz · skills: Español, Chat, Voz (nivel 4)", 700],
+        ["say", "No se ha escrito nada: alguien dio a Marta el skill Voz hace 2 minutos, con nivel 4. Ya puede recibir esas llamadas, así que el cambio ya no hace falta.", 4500],
       ],
     ],
   },
 }[lang] satisfies { scenes: readonly Scene[] } & Record<string, unknown>;
+
+/** The rows of a table line, each a list of cells. */
+function rows(text: string) {
+  return text.split("\n").map((row) => row.split("|"));
+}
+/** A cell that starts with a check or a cross takes the colour of a pass or a failure. */
+function verdict(cell: string) {
+  return cell.startsWith("✓") ? "pass" : cell.startsWith("✗") ? "fail" : undefined;
+}
 ---
 
 <div class="term" role="group" aria-label={words.label}>
   <div class="term-top">
     <span class="dot"></span><span class="dot"></span><span class="dot"></span>
     <span class="term-title">{words.title}</span>
-    <!-- One mark per conversation; the script lights the one that is playing. -->
-    <span class="marks" aria-hidden="true">
-      {words.scenes.map((_, index) => <span class:list={["mark", { on: index === 0 }]} />)}
+    <!-- One mark per conversation; the script lights the one that is playing, and a click plays that one. -->
+    <span class="marks">
+      {
+        words.titles.map((title, index) => (
+          <button type="button" class:list={["mark", { on: index === 0 }]} aria-label={title} title={title} />
+        ))
+      }
     </span>
   </div>
   <!-- The first conversation is in the HTML, finished, so it reads without JavaScript; the script plays all five. -->
   <div class="term-body" data-scenes={JSON.stringify(words.scenes)} style={`--you: "${words.you} › "`}>
-    {words.scenes[0].map(([kind, text, , answer]) => <div class={`ln ${kind}`}>{text}{answer}</div>)}
+    {
+      words.scenes[0].map(([kind, text, , answer]) =>
+        kind === "table" ? (
+          <div class="ln table">
+            <table>
+              {rows(text).map((cells, row) => (
+                <tr>{cells.map((cell) => (row === 0 ? <th>{cell}</th> : <td class={verdict(cell)}>{cell}</td>))}</tr>
+              ))}
+            </table>
+          </div>
+        ) : (
+          <div class={`ln ${kind}`}>{text}{answer}</div>
+        ),
+      )
+    }
   </div>
 </div>
 
@@ -180,14 +277,18 @@ const words = {
   type Line = [kind: string, text: string, pause: number, answer?: string];
 
   /** How long a finished conversation stays on screen before the next one starts. */
-  const BETWEEN_MS = 1000;
+  const BETWEEN_MS = 1200;
   const FADE_MS = 250;
+  /** Milliseconds per character of the lines that are typed out: the request, a tool call, the assistant. */
+  const TYPING: Record<string, number> = { user: 26, tool: 12, say: 9, warn: 9 };
 
   const body = document.querySelector<HTMLElement>(".term-body");
   const marks = [...document.querySelectorAll<HTMLElement>(".term .mark")];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let onScreen = false;
   let resume: (() => void) | undefined;
+  /** Counts the playbacks started. A playback stops as soon as it is no longer the latest one. */
+  let run = 0;
 
   function wait(ms: number) {
     return new Promise((resolve) => setTimeout(resolve, ms));
@@ -203,67 +304,126 @@ const words = {
     document.dispatchEvent(new CustomEvent(`centrex:${name}`, { detail }));
   }
 
-  async function play(target: HTMLElement, lines: Line[]) {
+  /** A table line: one row per line of the text, one cell per "|", the first row being the header. */
+  function table(text: string) {
+    const element = document.createElement("table");
+    text.split("\n").forEach((cells, row) => {
+      const line = element.insertRow();
+      for (const text of cells.split("|")) {
+        const cell = document.createElement(row === 0 ? "th" : "td");
+        cell.textContent = text;
+        if (text.startsWith("✓")) cell.className = "pass";
+        if (text.startsWith("✗")) cell.className = "fail";
+        line.append(cell);
+      }
+    });
+    return element;
+  }
+
+  /** Adds an empty line of a kind to the conversation; a table comes complete. */
+  function add(target: HTMLElement, kind: string, text: string) {
+    const line = document.createElement("div");
+    line.className = `ln ${kind}`;
+    if (kind === "table") line.append(table(text));
+    target.append(line);
+    return line;
+  }
+
+  /** Shows a conversation finished, with no typing: for a visitor who asked for less motion. */
+  function paint(target: HTMLElement, lines: Line[]) {
+    target.textContent = "";
+    for (const [kind, text, , answer] of lines) {
+      const line = add(target, kind, text);
+      if (kind !== "table") line.textContent = text + (answer ?? "");
+    }
+  }
+
+  /** Plays one conversation line by line. Resolves to false when another playback took over meanwhile. */
+  async function play(target: HTMLElement, lines: Line[], mine: number) {
     target.textContent = "";
     announce("scene");
     for (const [kind, text, pause, answer] of lines) {
       const action = kind === "tool" ? /^centrex (\w+)/.exec(text)?.[1] : undefined;
       if (action) announce("action", action);
       if (kind === "bad") announce("halt");
-      const line = document.createElement("div");
-      line.className = `ln ${kind}`;
-      target.append(line);
-      if (kind === "user" || kind === "tool") {
+      const line = add(target, kind, text);
+      const speed = TYPING[kind];
+      if (speed) {
         line.classList.add("caret");
         for (const char of text) {
           line.textContent += char;
-          await wait(kind === "user" ? 26 : 16);
+          await wait(speed);
+          if (mine !== run) return false;
         }
         line.classList.remove("caret");
-      } else {
+      } else if (kind !== "table") {
         line.textContent = text;
       }
       if (answer) {
         line.classList.add("caret");
         await wait(pause);
+        if (mine !== run) return false;
         line.textContent += answer;
         line.classList.remove("caret");
         await wait(400);
       } else {
         await wait(pause);
       }
+      if (mine !== run) return false;
     }
+    return true;
   }
 
-  async function loop(target: HTMLElement) {
-    const scenes: Line[][] = JSON.parse(target.dataset.scenes ?? "[]");
-    for (let index = 0; scenes.length > 0; index = (index + 1) % scenes.length) {
+  /** Plays the conversations in a loop from the given one, until another playback starts. */
+  async function loop(target: HTMLElement, scenes: Line[][], from: number) {
+    const mine = ++run;
+    for (let index = from; scenes.length > 0; index = (index + 1) % scenes.length) {
       await visible();
+      if (mine !== run) return;
       marks.forEach((mark, at) => mark.classList.toggle("on", at === index));
       target.classList.remove("leaving");
-      await play(target, scenes[index]);
+      if (!(await play(target, scenes[index], mine))) return;
       await wait(BETWEEN_MS);
+      if (mine !== run) return;
       target.classList.add("leaving");
       await wait(FADE_MS);
+      if (mine !== run) return;
     }
   }
 
-  if (body && !reduced) {
+  if (body) {
+    const target = body;
+    const scenes: Line[][] = JSON.parse(target.dataset.scenes ?? "[]");
     let started = false;
-    // Plays only while the terminal is on screen; the first conversation starts the first time it is.
-    new IntersectionObserver(
-      (entries) => {
-        onScreen = entries.some((entry) => entry.isIntersecting);
-        if (!onScreen) return;
-        resume?.();
-        resume = undefined;
-        if (!started) {
-          started = true;
-          loop(body);
+
+    marks.forEach((mark, index) => {
+      mark.addEventListener("click", () => {
+        started = true;
+        if (reduced) {
+          marks.forEach((other, at) => other.classList.toggle("on", at === index));
+          paint(target, scenes[index]);
+        } else {
+          loop(target, scenes, index);
         }
-      },
-      { threshold: 0.4 },
-    ).observe(body);
+      });
+    });
+
+    if (!reduced) {
+      // Plays only while the terminal is on screen; the first conversation starts the first time it is.
+      new IntersectionObserver(
+        (entries) => {
+          onScreen = entries.some((entry) => entry.isIntersecting);
+          if (!onScreen) return;
+          resume?.();
+          resume = undefined;
+          if (!started) {
+            started = true;
+            loop(target, scenes, 0);
+          }
+        },
+        { threshold: 0.4 },
+      ).observe(target);
+    }
   }
 </script>
 
@@ -302,9 +462,18 @@ const words = {
   .marks {
     margin-left: auto;
     display: flex;
-    gap: 5px;
   }
+  /* A mark is a button with room around it for a finger; the bar it shows is drawn inside. */
   .mark {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 18px 3px;
+    cursor: pointer;
+  }
+  .mark::before {
+    content: "";
+    display: block;
     width: 6px;
     height: 6px;
     border-radius: 999px;
@@ -313,12 +482,15 @@ const words = {
       width 0.4s var(--ease-out),
       background-color 0.4s var(--ease-out);
   }
-  .mark.on {
+  .mark:hover::before {
+    background: var(--code-muted);
+  }
+  .mark:global(.on)::before {
     width: 20px;
     background: var(--accent);
   }
   .term-body {
-    height: 26.5rem;
+    height: 30rem;
     padding: 18px;
     overflow: hidden;
     font-size: 0.84rem;
@@ -333,6 +505,7 @@ const words = {
   }
   /* Lines are created by the script too, so their rules are global under .term-body. */
   .term-body :global(.ln) {
+    flex: none;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -343,15 +516,67 @@ const words = {
     content: var(--you);
     color: var(--code-amber);
   }
+  /* What the assistant says: a mark in front, and the lines that wrap stay clear of it. */
+  .term-body :global(.say),
+  .term-body :global(.warn) {
+    padding-left: 2ch;
+    text-indent: -2ch;
+    margin-top: 0.35em;
+  }
+  .term-body :global(.say::before) {
+    content: "● ";
+    color: var(--code-muted);
+  }
+  .term-body :global(.warn) {
+    color: var(--code-amber);
+  }
+  .term-body :global(.warn::before) {
+    content: "▲ ";
+  }
   .term-body :global(.tool) {
     color: var(--code-accent);
   }
   .term-body :global(.tool::before) {
-    content: "$ ";
+    content: "▸ ";
     color: var(--code-muted);
   }
+  /* A result starts two spaces in, under its tool call; the lines that wrap stay under its text. */
   .term-body :global(.out) {
     color: var(--code-muted);
+    padding-left: 4ch;
+    text-indent: -4ch;
+  }
+  .term-body :global(.table) {
+    white-space: normal;
+    padding: 0.5em 0 0.3em 2ch;
+  }
+  .term-body :global(table) {
+    border-collapse: collapse;
+    line-height: 1.45;
+  }
+  .term-body :global(th),
+  .term-body :global(td) {
+    padding: 0.35em 1.75em 0.35em 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--code-line);
+    overflow-wrap: break-word;
+  }
+  .term-body :global(th) {
+    font-weight: 400;
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--code-muted);
+  }
+  .term-body :global(td:first-child) {
+    color: #fff;
+  }
+  .term-body :global(td.pass) {
+    color: var(--code-green);
+  }
+  .term-body :global(td.fail) {
+    color: var(--code-red);
   }
   .term-body :global(.minus) {
     color: var(--code-red);
@@ -363,6 +588,7 @@ const words = {
   }
   .term-body :global(.ask) {
     color: var(--code-amber);
+    margin-top: 0.35em;
   }
   .term-body :global(.ok) {
     color: var(--code-green);
@@ -377,5 +603,24 @@ const words = {
     content: "▍";
     color: var(--code-accent);
     animation: blink 1s steps(2) infinite;
+  }
+  /* A phone: smaller text, so a table and its conclusion fit in the window together. */
+  @media (max-width: 600px) {
+    .term-title {
+      margin-left: 4px;
+    }
+    .term-body {
+      height: 34rem;
+      padding: 14px;
+      font-size: 0.74rem;
+      line-height: 1.6;
+    }
+    .term-body :global(.table) {
+      padding-left: 0;
+    }
+    .term-body :global(th),
+    .term-body :global(td) {
+      padding-right: 1em;
+    }
   }
 </style>

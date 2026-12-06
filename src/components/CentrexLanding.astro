@@ -52,6 +52,8 @@ const words = {
       ["Read-only when you want", "With CENTREX_READ_ONLY=1 every write is refused. Every write and refusal is logged; nothing leaves your machine except calls to your org."],
     ],
     safeMore: "How safe writes work: plan, approve, apply",
+    askCard: "Allow centrex apply?",
+    yesKey: "y",
     moreHeading: "Read more",
     links: [
       ["Genesys Cloud MCP server: what Centrex covers and which clients work", mcpServer],
@@ -95,6 +97,8 @@ const words = {
       ["Solo lectura cuando quieras", "Con CENTREX_READ_ONLY=1 se rechaza toda escritura. Cada escritura y cada rechazo queda registrado; nada sale de tu equipo salvo las llamadas a tu org."],
     ],
     safeMore: "Cómo funcionan las escrituras seguras: plan, aprobación y apply",
+    askCard: "¿Permitir centrex apply?",
+    yesKey: "s",
     moreHeading: "Más información",
     links: [
       ["Servidor MCP para Genesys Cloud: qué cubre Centrex y qué clientes funcionan", mcpServer],
@@ -183,8 +187,8 @@ const headWords = headMain.split(" ");
                 )}
                 {index === 1 && (
                   <div class="ask">
-                    <span class="question">apply p_7f3a?</span>
-                    <span class="keys"><kbd class="yes">y</kbd><kbd>N</kbd></span>
+                    <span class="question">{words.askCard}</span>
+                    <span class="keys"><kbd class="yes">{words.yesKey}</kbd><kbd>N</kbd></span>
                   </div>
                 )}
                 {index === 2 && (
@@ -1023,14 +1027,10 @@ const headWords = headMain.split(" ");
       margin-bottom: 3rem;
     }
     .flow {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      row-gap: 3rem;
       margin-bottom: 3rem;
     }
-    /* Two rows of three: the line into the fourth stop would cross the page, so it is left out. */
-    .step:nth-child(4)::before,
-    .step:nth-child(4)::after {
-      display: none;
+    .step {
+      padding: 0 0.25rem;
     }
     .hint {
       font-size: 0.75rem;
@@ -1061,6 +1061,69 @@ const headWords = headMain.split(" ");
     }
     .links a {
       font-size: 1.1rem;
+    }
+  }
+  /* A phone: the six stops stay on one line. A column is too narrow for its hint, so the hints share one
+     line under the stops and only the hint of the stop in use is shown. */
+  @media (max-width: 640px) {
+    .flow {
+      position: relative;
+      padding-bottom: 2.25rem;
+      margin-bottom: 1.75rem;
+    }
+    .step {
+      position: static;
+      padding: 0;
+      gap: 0.25rem;
+    }
+    /* The stops are no longer the frame of their line, so each line is placed from the row: a sixth wide. */
+    .step:not(:first-child)::before,
+    .step:not(:first-child)::after {
+      left: calc((var(--at) - 0.5) * 100% / 6 + 10px);
+      right: auto;
+      width: calc(100% / 6 - 20px);
+      top: 5px;
+    }
+    .step:nth-child(2) {
+      --at: 1;
+    }
+    .step:nth-child(3) {
+      --at: 2;
+    }
+    .step:nth-child(4) {
+      --at: 3;
+    }
+    .step:nth-child(5) {
+      --at: 4;
+    }
+    .step:nth-child(6) {
+      --at: 5;
+    }
+    .node {
+      width: 11px;
+      height: 11px;
+      margin-bottom: 0.6rem;
+    }
+    .name {
+      font-size: clamp(0.72rem, 3.9vw, 1.5rem);
+    }
+    .hint {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: none;
+      font-size: 0.85rem;
+      opacity: 0;
+    }
+    .flow:global(.playing) .step:global(.done) .hint {
+      opacity: 0;
+    }
+    .flow:global(.playing) .step:global(.on) .hint {
+      opacity: 1;
+    }
+    .flow:global(.playing) .step:global(.on) .node {
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
     }
   }
   @media (prefers-reduced-motion: reduce) {
