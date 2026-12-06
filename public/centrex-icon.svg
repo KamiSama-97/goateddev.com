@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Centrex">
+  <rect width="64" height="64" rx="14" fill="#050505"/>
+  <g transform="translate(32 32) scale(0.86) translate(-32.3 -34.5)">
+    <path d="M20 50 H46 A10 10 0 0 0 47 30.1 A14 14 0 0 0 20.5 27.5 A11.5 11.5 0 0 0 20 50Z" fill="#ffffff" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M21 31 L28 37.5 L21 44" fill="none" stroke="#050505" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="32" y="40" width="12" height="4.5" rx="2.25" fill="#ff4500"/>
+  </g>
+</svg>
