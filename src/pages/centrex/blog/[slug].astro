@@ -1,0 +1,14 @@
+---
+// ABOUTME: A Centrex article in English, at /centrex/blog/<slug>/.
+// ABOUTME: Articles in src/content/blog/en/; frame in components/BlogPostPage.astro.
+import { type BlogPost, postRoutes } from "../../../blog.ts";
+import BlogPostPage from "../../../components/BlogPostPage.astro";
+
+export function getStaticPaths() {
+  return postRoutes("en");
+}
+
+const { post } = Astro.props as { post: BlogPost };
+---
+
+<BlogPostPage post={post} lang="en" />
