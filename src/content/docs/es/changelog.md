@@ -10,6 +10,35 @@ Cada cambio de comportamiento o de formato del paquete `centrex` que un agente, 
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-06
+
+### Añadido
+
+- La entrada del MCP Registry oficial lleva el icono de Centrex: `server.json` lo declara como PNG y como SVG, ambos servidos por el sitio web. Los clientes y catálogos que leen el registro pueden mostrarlo junto al nombre. No cambia nada en el comando ni en el servidor MCP.
+- El README, que es también la página del paquete en npm, empieza con el logo de Centrex.
+
+## [0.1.3] - 2026-12-06
+
+### Cambiado
+
+- La página del paquete en npm y la entrada del MCP Registry oficial llevan al sitio web, `https://goateddev.com/centrex/`, mediante `homepage` y `websiteUrl`; la documentación completa está allí en inglés y en español. `repository` y `bugs` siguen apuntando al repositorio público de documentación. El README enlaza al sitio web. No cambia nada en el comando ni en el servidor MCP.
+
+## [0.1.2] - 2026-12-05
+
+### Cambiado
+
+- La descripción en npm dice qué es Centrex con las palabras que la gente busca: un servidor MCP para Genesys Cloud™ que permite a Claude, GitHub Copilot y otros asistentes de IA leer una org y cambiarla con seguridad, cada escritura un plan aprobado antes. Palabras clave nuevas: `ai-assistant`, `claude`, `claude-code`, `github-copilot`, `copilot`, `platform-api`.
+
+### Añadido
+
+- Alta en el MCP Registry oficial como `io.github.KamiSama-97/centrex`: `package.json` lleva `mcpName`, y un nuevo `server.json` declara el paquete de npm, el transporte stdio que se inicia con `centrex mcp` y las tres credenciales `GENESYSCLOUD_*`, con el secreto del cliente marcado como secreto. No cambia nada en el comando ni en el servidor MCP.
+
+## [0.1.1] - 2026-12-04
+
+### Cambiado
+
+- La página del paquete en npm enlaza a la documentación pública y al gestor de incidencias, `https://github.com/KamiSama-97/centrex-docs`, mediante `repository`, `homepage` y `bugs`. El README dice dónde están. No cambia nada en el comando ni en el servidor MCP.
+
 ## [0.1.0] - 2026-12-04
 
 Primera versión en npm, bajo la licencia propietaria de `LICENSE`: se puede instalar y usar gratis, pero no copiar, modificar ni redistribuir. El paquete incluye su código empaquetado y minificado.
