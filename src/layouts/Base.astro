@@ -1,6 +1,10 @@
 ---
-// ABOUTME: Page frame shared by every page: head tags for search engines, header with the language
-// ABOUTME: switch, and the footer with the not-affiliated line.
+// ABOUTME: Page frame shared by every page: head tags for search engines, the fixed header with the language
+// ABOUTME: switch, the footer with the not-affiliated line, and the global look (serif display, dark and light).
+import "@fontsource-variable/inter";
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/playfair-display/wght-italic.css";
+import "@fontsource-variable/jetbrains-mono";
 import { site } from "../config.ts";
 import { counterpartOf, type Lang, langOf, localized } from "../i18n.ts";
 
@@ -29,6 +33,8 @@ const words = {
     switchShort: "ES",
     docs: "Docs",
     skip: "Skip to content",
+    copy: "copy",
+    copied: "copied",
     notAffiliated:
       "Centrex is not affiliated with, endorsed by or sponsored by Genesys. Genesys and Genesys Cloud are trademarks of Genesys Cloud Services, Inc.",
   },
@@ -37,6 +43,8 @@ const words = {
     switchShort: "EN",
     docs: "Documentación",
     skip: "Saltar al contenido",
+    copy: "copiar",
+    copied: "copiado",
     notAffiliated:
       "Centrex no está afiliado, respaldado ni patrocinado por Genesys. Genesys y Genesys Cloud son marcas comerciales de Genesys Cloud Services, Inc.",
   },
@@ -68,18 +76,23 @@ const words = {
     <meta property="og:locale" content={lang === "en" ? "en_US" : "es_ES"} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <!-- Marks that scripts run, so content waiting to be revealed is hidden only when it can be shown again. -->
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
   </head>
-  <body>
+  <body data-copy-label={words.copy} data-copied-label={words.copied}>
     <a class="skip" href="#content">{words.skip}</a>
-    <header class="top">
+    <div class="noise" aria-hidden="true"></div>
+    <header class="top" data-top>
       <div class="wrap top-row">
-        <a class="brand" href={home}>goateddev</a>
+        <a class="brand" href={home}>goateddev.</a>
         <nav class="top-nav">
           <a href={centrexHome}>Centrex</a>
           <a href={centrexDocs}>{words.docs}</a>
           {
             !notFound && (
-              <a href={counterpart} hreflang={other} lang={other} aria-label={words.switchLabel}>
+              <a class="lang" href={counterpart} hreflang={other} lang={other} aria-label={words.switchLabel}>
                 {words.switchShort}
               </a>
             )
@@ -91,80 +104,277 @@ const words = {
       <slot />
     </main>
     <footer class="foot">
-      <div class="wrap">
-        <p>© {new Date().getFullYear()} {site.owner} · <a href={site.github}>GitHub</a></p>
-        <p class="legal">{words.notAffiliated}</p>
+      <div class="wrap foot-row">
+        <p class="foot-mark" aria-hidden="true">GOATEDDEV.</p>
+        <div class="foot-text">
+          <p><a href={site.github}>GitHub</a></p>
+          <p>© {new Date().getFullYear()} {site.owner}</p>
+          <p class="legal">{words.notAffiliated}</p>
+        </div>
       </div>
     </footer>
   </body>
 </html>
 
+<script>
+  // Copy buttons: one on every code block, plus any element that carries the text in data-copy.
+  const { copyLabel = "copy", copiedLabel = "copied" } = document.body.dataset;
+
+  function copyOnClick(button: HTMLButtonElement, text: () => string) {
+    button.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(text());
+      button.textContent = copiedLabel;
+      setTimeout(() => {
+        button.textContent = copyLabel;
+      }, 1400);
+    });
+  }
+
+  for (const pre of document.querySelectorAll("pre")) {
+    const wrap = document.createElement("div");
+    wrap.className = "code-wrap";
+    pre.replaceWith(wrap);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.textContent = copyLabel;
+    wrap.append(pre, button);
+    copyOnClick(button, () => pre.textContent ?? "");
+  }
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) {
+    copyOnClick(button, () => button.dataset.copy ?? "");
+  }
+
+  // Elements with .reveal fade up the first time they come on screen.
+  const revealer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("shown");
+        revealer.unobserve(entry.target);
+      }
+    },
+    { threshold: 0.1, rootMargin: "0px 0px -40px 0px" },
+  );
+  for (const element of document.querySelectorAll(".reveal")) revealer.observe(element);
+
+  // The header gets its backdrop once the page has scrolled.
+  const top = document.querySelector<HTMLElement>("[data-top]");
+  const markScrolled = () => top?.classList.toggle("scrolled", window.scrollY > 24);
+  addEventListener("scroll", markScrolled, { passive: true });
+  markScrolled();
+</script>
+
 <style is:global>
   :root {
-    --bg: #fbfaf7;
-    --surface: #ffffff;
-    --text: #1d1d1b;
-    --muted: #5c5b57;
-    --line: #e4e1da;
-    --accent: #c2410c;
-    --accent-text: #9a3412;
-    --code-bg: #1d1d1b;
-    --code-text: #f3f1ec;
-    --radius: 10px;
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --text: #2a2623;
+    --strong: #0c0a09;
+    --muted: #6b6560;
+    --line: rgba(12, 10, 9, 0.12);
+    --accent: #ff4500;
+    --accent-text: #c93600;
+    --glass: rgba(12, 10, 9, 0.04);
+    --warn: #8a5a00;
+    /* Code blocks and the terminal stay dark in both themes. */
+    --code-bg: #111111;
+    --code-text: #e7e2dc;
+    --code-line: rgba(255, 255, 255, 0.1);
+    --code-muted: #9a938c;
+    --code-accent: #ff6a33;
+    --code-amber: #f5c84c;
+    --code-red: #ff7b7b;
+    --code-green: #6ee7a0;
+    --radius: 24px;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Playfair Display Variable", Georgia, "Times New Roman", serif;
+    --mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #141413;
-      --surface: #1d1d1b;
-      --text: #f3f1ec;
-      --muted: #a8a59d;
-      --line: #33322f;
-      --accent: #fb923c;
-      --accent-text: #fdba74;
-      --code-bg: #0b0b0a;
-      --code-text: #f3f1ec;
+      --bg: #050505;
+      --card: #111111;
+      --text: #d6d3d1;
+      --strong: #ffffff;
+      --muted: #9ca3af;
+      --line: rgba(255, 255, 255, 0.1);
+      --accent-text: #ff6a33;
+      --glass: rgba(255, 255, 255, 0.05);
+      --warn: #f5c84c;
     }
   }
   * {
     box-sizing: border-box;
   }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 300 17px/1.65 var(--sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+  /* Film grain over the whole page. */
+  .noise {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
   a {
+    color: var(--strong);
+    text-decoration-color: var(--accent);
+    text-underline-offset: 4px;
+    transition: color 0.3s var(--ease-out);
+  }
+  a:hover {
     color: var(--accent-text);
   }
-  a:focus-visible {
+  :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
   h1,
   h2,
   h3 {
-    line-height: 1.2;
-    letter-spacing: -0.01em;
+    font-family: var(--serif);
+    font-weight: 500;
+    color: var(--strong);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  strong,
+  b {
+    font-weight: 500;
+    color: var(--strong);
   }
   code,
   pre {
-    font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
-    font-size: 0.9em;
+    font-family: var(--mono);
+    font-size: 0.84em;
+    font-weight: 400;
   }
   pre {
     background: var(--code-bg);
     color: var(--code-text);
-    border-radius: var(--radius);
-    padding: 1rem 1.25rem;
+    border: 1px solid var(--code-line);
+    border-radius: 16px;
+    margin: 1em 0;
+    padding: 1.25rem 1.5rem;
     overflow-x: auto;
-    line-height: 1.5;
+    line-height: 1.7;
+    text-align: left;
+  }
+  .code-wrap {
+    position: relative;
+    margin: 1em 0;
+  }
+  .code-wrap pre {
+    margin: 0;
+  }
+  .copy {
+    font: 400 0.68rem/1 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--code-muted);
+    border: 1px solid var(--code-line);
+    border-radius: 999px;
+    padding: 0.45rem 0.8rem;
+    transition:
+      color 0.3s var(--ease-out),
+      background-color 0.3s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .copy:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .copy:active {
+    transform: scale(0.96);
+  }
+  .code-wrap .copy {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+  /* Pill buttons: solid for the main action, glass for the second. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 500 0.875rem/1 var(--sans);
+    text-decoration: none;
+    padding: 0.95rem 1.6rem;
+    border-radius: 999px;
+    background: var(--strong);
+    color: var(--bg);
+    transition:
+      transform 0.3s var(--ease-out),
+      background-color 0.3s var(--ease-out);
+  }
+  .btn:hover {
+    color: var(--bg);
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      transform: scale(1.04);
+    }
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-glass {
+    background: var(--glass);
+    color: var(--strong);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+  }
+  .btn-glass:hover {
+    color: var(--strong);
+  }
+  /* Small uppercase line in a glass pill, used above headings. */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    font: 400 0.72rem/1.3 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--strong);
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.55rem 1.2rem;
+    margin: 0;
+  }
+  .reveal {
+    transition:
+      opacity 0.8s var(--ease-out),
+      transform 0.8s var(--ease-out);
+  }
+  .js .reveal:not(.shown) {
+    opacity: 0;
+    transform: translateY(30px);
   }
   .wrap {
-    max-width: 960px;
+    max-width: 1160px;
     margin: 0 auto;
-    padding: 0 16px;
+    padding: 0 24px;
   }
   .skip {
     position: absolute;
@@ -173,50 +383,157 @@ const words = {
   .skip:focus {
     left: 16px;
     top: 8px;
-    background: var(--surface);
+    background: var(--card);
     padding: 0.5rem 1rem;
-    z-index: 10;
+    z-index: 60;
   }
   .top {
-    border-bottom: 1px solid var(--line);
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid transparent;
+    transition:
+      padding 0.5s var(--ease-out),
+      background-color 0.5s var(--ease-out),
+      border-color 0.5s var(--ease-out);
+  }
+  .top.scrolled {
+    padding: 0.75rem 0;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom-color: var(--line);
   }
   .top-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 60px;
+    gap: 1rem;
   }
   .brand {
-    font-weight: 700;
-    color: var(--text);
+    font: 700 1.5rem/1 var(--serif);
+    letter-spacing: -0.04em;
+    color: var(--strong);
     text-decoration: none;
-    letter-spacing: -0.02em;
+  }
+  .brand:hover {
+    color: var(--strong);
   }
   .top-nav {
     display: flex;
-    gap: 1.25rem;
+    align-items: center;
+    gap: 2rem;
+    font-size: 0.875rem;
+    font-weight: 400;
   }
   .top-nav a {
     color: var(--muted);
     text-decoration: none;
-    font-weight: 500;
   }
   .top-nav a:hover {
-    color: var(--text);
+    color: var(--strong);
+  }
+  .top-nav .lang {
+    color: var(--bg);
+    background: var(--strong);
+    font-weight: 500;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .top-nav .lang:hover {
+    color: var(--bg);
+  }
+  @media (hover: hover) {
+    .top-nav .lang:hover {
+      transform: scale(1.05);
+    }
+  }
+  @media (max-width: 480px) {
+    .wrap {
+      padding: 0 18px;
+    }
+    .brand {
+      font-size: 1.25rem;
+    }
+    .top-nav {
+      gap: 0.9rem;
+      font-size: 0.8rem;
+    }
+    .top-nav .lang {
+      padding: 0.5rem 0.8rem;
+    }
   }
   main {
-    padding: 3rem 0 4rem;
+    padding: 8rem 0 5rem;
   }
   .foot {
     border-top: 1px solid var(--line);
+    padding: 4rem 0 3rem;
+    overflow: hidden;
     color: var(--muted);
     font-size: 0.875rem;
-    padding: 1.5rem 0 2.5rem;
+  }
+  .foot-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 3rem;
+  }
+  /* Oversized wordmark, barely there. */
+  .foot-mark {
+    font: 700 clamp(3rem, 10vw, 9rem) / 0.8 var(--sans);
+    letter-spacing: -0.05em;
+    color: var(--strong);
+    opacity: 0.08;
+    margin: 0;
+    user-select: none;
+  }
+  .foot-text {
+    text-align: right;
+    max-width: 26rem;
+  }
+  .foot-text p {
+    margin: 0 0 0.75rem;
   }
   .foot a {
-    color: inherit;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .foot a:hover {
+    color: var(--strong);
   }
   .legal {
-    max-width: 70ch;
+    font-size: 0.75rem;
+    opacity: 0.75;
+  }
+  @media (max-width: 760px) {
+    .foot-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .foot-text {
+      text-align: left;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .js .reveal:not(.shown) {
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>
