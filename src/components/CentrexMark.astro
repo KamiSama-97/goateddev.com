@@ -1,0 +1,38 @@
+---
+// ABOUTME: The Centrex mark: a cloud with a terminal prompt cut out of it and an orange cursor. It takes the
+// ABOUTME: colour of the text around it, so it follows the dark and light themes. Decorative: hidden from readers.
+
+interface Props {
+  /** Width and height in CSS pixels. */
+  size?: number;
+  /** Unique on the page: names the mask that cuts the prompt out of the cloud. */
+  id: string;
+}
+
+const { size = 20, id } = Astro.props;
+---
+
+<svg class="centrex-mark" viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" focusable="false">
+  <defs>
+    <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="68">
+      <rect width="64" height="68" fill="#fff"></rect>
+      <path
+        d="M21 31 L28 37.5 L21 44"
+        fill="none"
+        stroke="#000"
+        stroke-width="4"
+        stroke-linecap="round"
+        stroke-linejoin="round"></path>
+    </mask>
+  </defs>
+  <g transform="translate(-0.3 -2.5)">
+    <path
+      d="M20 50 H46 A10 10 0 0 0 47 30.1 A14 14 0 0 0 20.5 27.5 A11.5 11.5 0 0 0 20 50Z"
+      fill="currentColor"
+      stroke="currentColor"
+      stroke-width="3"
+      stroke-linejoin="round"
+      mask={`url(#${id})`}></path>
+    <rect x="32" y="40.5" width="12" height="4" rx="2" fill="var(--accent)"></rect>
+  </g>
+</svg>

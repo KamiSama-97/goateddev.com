@@ -5,8 +5,9 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/playfair-display";
 import "@fontsource-variable/playfair-display/wght-italic.css";
 import "@fontsource-variable/jetbrains-mono";
+import CentrexMark from "../components/CentrexMark.astro";
 import { site } from "../config.ts";
-import { counterpartOf, type Lang, langOf, localized } from "../i18n.ts";
+import { counterpartOf, isCentrexPage, type Lang, langOf, localized } from "../i18n.ts";
 
 interface Props {
   title: string;
@@ -27,6 +28,9 @@ const home = localized("/", lang);
 const centrexHome = localized("/centrex/", lang);
 const centrexDocs = localized("/centrex/docs/", lang);
 const centrexBlog = localized("/centrex/blog/", lang);
+// Centrex pages carry the Centrex icon and share card; the portfolio keeps its own icon.
+const onCentrex = isCentrexPage(path);
+const shareImage = new URL("/centrex-og.png", site.origin).href;
 
 const words = {
   en: {
@@ -75,7 +79,18 @@ const words = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content={lang === "en" ? "en_US" : "es_ES"} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {
+      onCentrex && (
+        <>
+          <meta property="og:image" content={shareImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta name="twitter:card" content="summary_large_image" />
+          <link rel="apple-touch-icon" href="/centrex-apple-touch-icon.png" />
+        </>
+      )
+    }
+    <link rel="icon" href={onCentrex ? "/centrex-icon.svg" : "/favicon.svg"} type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <!-- Marks that scripts run, so content waiting to be revealed is hidden only when it can be shown again. -->
     <script is:inline>
@@ -89,7 +104,7 @@ const words = {
       <div class="wrap top-row">
         <a class="brand" href={home}>goateddev.</a>
         <nav class="top-nav">
-          <a href={centrexHome}>Centrex</a>
+          <a class="product" href={centrexHome}><CentrexMark id="nav-centrex-mark" size={20} />Centrex</a>
           <a href={centrexDocs}>{words.docs}</a>
           <a href={centrexBlog}>Blog</a>
           {
@@ -434,6 +449,11 @@ const words = {
   }
   .top-nav a:hover {
     color: var(--strong);
+  }
+  .top-nav .product {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
   }
   .top-nav .lang {
     color: var(--bg);

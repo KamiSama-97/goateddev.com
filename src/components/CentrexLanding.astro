@@ -5,6 +5,7 @@ import { centrexPagePath } from "../centrex-pages.ts";
 import { centrex, centrexCommands } from "../config.ts";
 import { docsLinks } from "../docs-links.ts";
 import type { Lang } from "../i18n.ts";
+import CentrexMark from "./CentrexMark.astro";
 import DemoVideo from "./DemoVideo.astro";
 import PlanTerminal from "./PlanTerminal.astro";
 
@@ -125,6 +126,7 @@ const headWords = headMain.split(" ");
     <span class="spot"></span>
   </div>
   <div class="wrap hero-inner">
+    <p class="hero-mark enter" style="--d: 0ms"><CentrexMark id="hero-centrex-mark" size={72} /></p>
     <p class="eyebrow enter" style="--d: 0ms">{words.kicker}</p>
     <h1>
       {headWords.map((word, index) => <><span class="w" style={`--i: ${index}`}><span>{word}</span></span>{" "}</>)}
@@ -445,6 +447,11 @@ const headWords = headMain.split(" ");
     display: flex;
     flex-direction: column;
     align-items: center;
+  }
+  .hero-mark {
+    color: var(--strong);
+    line-height: 0;
+    margin: 0 0 1rem;
   }
   /* Hero text comes in on load, one piece after another. */
   .enter {
