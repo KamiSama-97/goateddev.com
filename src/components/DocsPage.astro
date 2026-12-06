@@ -6,6 +6,7 @@ import { docPath } from "../docs-links.ts";
 import { type DocPage, docSlug, docsIn } from "../docs.ts";
 import type { Lang } from "../i18n.ts";
 import Base from "../layouts/Base.astro";
+import "../styles/article.css";
 
 interface Props {
   page: DocPage;
@@ -19,10 +20,18 @@ const sections = headings.filter((heading) => heading.depth === 2);
 /** A short page needs no contents box: show it from this many sections up. */
 const tocFromSections = 3;
 const current = docSlug(page);
+const at = pages.findIndex((entry) => docSlug(entry) === current);
+/** The pages before and after this one in the menu, to keep reading. */
+const around = [pages[at - 1], pages[at + 1]].filter((entry) => entry !== undefined);
 
 const words = {
-  en: { suffix: "Centrex docs", menu: "Documentation", onThisPage: "On this page" },
-  es: { suffix: "Documentación de Centrex", menu: "Documentación", onThisPage: "En esta página" },
+  en: { suffix: "Centrex docs", menu: "Documentation", onThisPage: "On this page", more: "Keep reading" },
+  es: {
+    suffix: "Documentación de Centrex",
+    menu: "Documentación",
+    onThisPage: "En esta página",
+    more: "Sigue leyendo",
+  },
 }[lang];
 const { title, headTitle, description } = page.data;
 ---
@@ -46,8 +55,12 @@ const { title, headTitle, description } = page.data;
         }
       </ul>
     </nav>
-    <article class="doc">
-      <h1>{title}</h1>
+    <article class="article doc">
+      <header class="hero">
+        <p class="kicker">{words.suffix}</p>
+        <h1>{title}</h1>
+        <p class="lead">{description}</p>
+      </header>
       {
         sections.length >= tocFromSections && (
           <nav class="toc" aria-label={words.onThisPage}>
@@ -58,7 +71,19 @@ const { title, headTitle, description } = page.data;
           </nav>
         )
       }
-      <Content />
+      <div class="body">
+        <Content />
+      </div>
+      {
+        around.length > 0 && (
+          <nav class="more" aria-labelledby="more-heading">
+            <h2 id="more-heading">{words.more}</h2>
+            <ul class="links">
+              {around.map((entry) => <li><a href={docPath(docSlug(entry), lang)}>{entry.data.title}</a></li>)}
+            </ul>
+          </nav>
+        )
+      }
     </article>
   </div>
 </Base>
@@ -125,7 +150,7 @@ const { title, headTitle, description } = page.data;
     border-radius: var(--radius);
     padding: 1.5rem 1.75rem;
     margin: 0 0 3rem;
-    max-width: 70ch;
+    max-width: 68ch;
     font-size: 0.95rem;
   }
   .toc li {
@@ -133,36 +158,52 @@ const { title, headTitle, description } = page.data;
   }
   .doc {
     min-width: 0;
-    max-width: 76ch;
   }
-  .doc h1 {
-    font-size: clamp(2.2rem, 4.6vw, 3.5rem);
-    line-height: 1.06;
-    margin: 0 0 2rem;
+  .doc .hero {
+    padding-top: 0;
+    margin-bottom: 3rem;
   }
-  .doc :global(h2) {
-    font-size: 1.9rem;
-    margin: 3.5rem 0 1rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--line);
-    scroll-margin-top: 5rem;
+  .body :global(h2),
+  .more h2 {
+    margin: 5rem 0 1.5rem;
+    scroll-margin-top: 6rem;
   }
-  .doc :global(h3) {
-    font-size: 1.35rem;
-    margin: 2.25rem 0 0.5rem;
-    scroll-margin-top: 5rem;
+  .body :global(h3) {
+    margin: 2.5rem 0 0.6rem;
+    scroll-margin-top: 6rem;
   }
-  .doc :global(p),
-  .doc :global(li) {
-    max-width: 72ch;
+  .body :global(> p),
+  .body :global(> ul),
+  .body :global(> ol) {
+    max-width: 68ch;
   }
-  .doc :global(li) {
-    margin: 0.35rem 0;
+  /* Bullets are the accent dot of the guide pages. */
+  .body :global(ul) {
+    list-style: none;
+    padding-left: 0;
   }
-  .doc :global(li::marker) {
-    color: var(--accent);
+  .body :global(ul > li) {
+    position: relative;
+    padding-left: 1.75rem;
+    margin: 0.8rem 0;
   }
-  .doc :global(:not(pre) > code) {
+  .body :global(ul > li::before) {
+    content: "";
+    position: absolute;
+    left: 0.2rem;
+    top: 0.65em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .body :global(ol > li) {
+    margin: 0.5rem 0;
+  }
+  .body :global(ol > li::marker) {
+    color: var(--accent-text);
+  }
+  .body :global(:not(pre) > code) {
     background: var(--glass);
     border: 1px solid var(--line);
     border-radius: 6px;
@@ -170,25 +211,23 @@ const { title, headTitle, description } = page.data;
     color: var(--strong);
     overflow-wrap: anywhere;
   }
-  .doc :global(pre code) {
+  .body :global(pre code) {
     font-size: 1em;
   }
-  .doc :global(table) {
-    border-collapse: collapse;
-    width: 100%;
-    font-size: 0.95rem;
-    display: block;
-    overflow-x: auto;
+  .body :global(.table-wrap),
+  .body :global(.warning) {
+    margin: 1.75rem 0;
   }
-  .doc :global(th),
-  .doc :global(td) {
-    text-align: left;
-    vertical-align: top;
-    padding: 0.75rem 1rem 0.75rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .doc :global(th) {
+  /* Markdown tables name their rows in a plain first cell, not a row heading. */
+  .body :global(td:first-child) {
     font-weight: 500;
     color: var(--strong);
+  }
+  .body :global(td:first-child code) {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--accent-text);
+    white-space: nowrap;
   }
 </style>
