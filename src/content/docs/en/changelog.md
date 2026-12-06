@@ -10,6 +10,35 @@ Every change of behaviour or format of the `centrex` package that an agent, a sc
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-06
+
+### Added
+
+- The official MCP Registry entry carries the Centrex icon: `server.json` lists it as a PNG and as an SVG, both served by the website. Clients and catalogues that read the registry can show it next to the name. Nothing changes in the command or the MCP server.
+- The README, which is also the package page on npm, opens with the Centrex logo.
+
+## [0.1.3] - 2026-12-06
+
+### Changed
+
+- The package page on npm and the official MCP Registry entry send people to the website, `https://goateddev.com/centrex/`, through `homepage` and `websiteUrl`; the full documentation lives there in English and Spanish. `repository` and `bugs` stay on the public docs repository. The README links to the website. Nothing changes in the command or the MCP server.
+
+## [0.1.2] - 2026-12-05
+
+### Changed
+
+- The npm description says what Centrex is in the words people search for: an MCP server for Genesys Cloud™ that lets Claude, GitHub Copilot and other AI assistants read an org and change it safely, every write a plan approved first. New keywords: `ai-assistant`, `claude`, `claude-code`, `github-copilot`, `copilot`, `platform-api`.
+
+### Added
+
+- Listing in the official MCP Registry as `io.github.KamiSama-97/centrex`: `package.json` carries `mcpName`, and a new `server.json` declares the npm package, the stdio transport started with `centrex mcp`, and the three `GENESYSCLOUD_*` credentials, the client secret marked secret. Nothing changes in the command or the MCP server.
+
+## [0.1.1] - 2026-12-04
+
+### Changed
+
+- The package page on npm links to the public documentation and issue tracker, `https://github.com/KamiSama-97/centrex-docs`, through `repository`, `homepage` and `bugs`. The README says where they are. Nothing changes in the command or the MCP server.
+
 ## [0.1.0] - 2026-12-04
 
 First release on npm, under the proprietary licence in `LICENSE`: free to install and use, not to copy, change or redistribute. The package ships its code bundled and minified.
