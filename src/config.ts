@@ -7,18 +7,11 @@ export const site = {
   github: "https://github.com/KamiSama-97",
 };
 
+/** The public docs repository: source of the documentation pages and the issue tracker. */
 const docsRepo = "https://github.com/KamiSama-97/centrex-docs";
-const docsFiles = `${docsRepo}/blob/main/docs`;
-const writingSafely = `${docsFiles}/writing-safely.md`;
 
 export const centrex = {
   npm: "https://www.npmjs.com/package/centrex",
-  docs: docsRepo,
-  writingSafely,
-  neverAllowListApply: `${writingSafely}#never-allow-list-apply`,
-  claudeCodeGuide: `${docsFiles}/claude-code.md`,
-  copilotGuide: `${docsFiles}/github-copilot.md`,
-  devinGuide: `${docsFiles}/devin.md`,
   issues: `${docsRepo}/issues`,
   youtubeChannel: "https://www.youtube.com/@AnotherNPC-j8t",
   /** YouTube id of the demo video (the part after `v=`). Null shows a link to the channel instead. */

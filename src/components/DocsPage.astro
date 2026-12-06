@@ -1,0 +1,184 @@
+---
+// ABOUTME: Frame of a Centrex documentation page: the menu of every page, the page's own contents, and the
+// ABOUTME: Markdown body with styles for its headings, tables and code.
+import { render } from "astro:content";
+import { docPath } from "../docs-links.ts";
+import { type DocPage, docSlug, docsIn } from "../docs.ts";
+import type { Lang } from "../i18n.ts";
+import Base from "../layouts/Base.astro";
+
+interface Props {
+  page: DocPage;
+  lang: Lang;
+}
+
+const { page, lang } = Astro.props;
+const pages = await docsIn(lang);
+const { Content, headings } = await render(page);
+const sections = headings.filter((heading) => heading.depth === 2);
+/** A short page needs no contents box: show it from this many sections up. */
+const tocFromSections = 3;
+const current = docSlug(page);
+
+const words = {
+  en: { suffix: "Centrex docs", menu: "Documentation", onThisPage: "On this page" },
+  es: { suffix: "Documentación de Centrex", menu: "Documentación", onThisPage: "En esta página" },
+}[lang];
+const { title, headTitle, description } = page.data;
+---
+
+<Base title={`${headTitle ?? title} | ${words.suffix}`} description={description}>
+  <div class="wrap docs">
+    <nav class="menu" aria-label={words.menu}>
+      <p class="menu-title">{words.menu}</p>
+      <ul>
+        {
+          pages.map((entry) => {
+            const slug = docSlug(entry);
+            return (
+              <li>
+                <a href={docPath(slug, lang)} aria-current={slug === current ? "page" : undefined}>
+                  {entry.data.title}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+    <article class="doc">
+      <h1>{title}</h1>
+      {
+        sections.length >= tocFromSections && (
+          <nav class="toc" aria-label={words.onThisPage}>
+            <p class="menu-title">{words.onThisPage}</p>
+            <ul>
+              {sections.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+            </ul>
+          </nav>
+        )
+      }
+      <Content />
+    </article>
+  </div>
+</Base>
+
+<style>
+  .docs {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 2.5rem;
+    max-width: 1120px;
+  }
+  @media (max-width: 800px) {
+    .docs {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+  .menu-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 0.5rem;
+  }
+  .menu ul,
+  .toc ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .menu {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+  }
+  @media (max-width: 800px) {
+    .menu {
+      position: static;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1rem;
+    }
+  }
+  .menu a {
+    display: block;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  .menu a:hover {
+    color: var(--text);
+  }
+  .menu a[aria-current="page"] {
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .toc {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin: 0 0 2rem;
+    max-width: 70ch;
+  }
+  .toc li {
+    margin: 0.2rem 0;
+  }
+  .doc {
+    min-width: 0;
+    max-width: 78ch;
+  }
+  .doc h1 {
+    font-size: clamp(1.9rem, 4vw, 2.5rem);
+    margin: 0 0 1.5rem;
+  }
+  .doc :global(h2) {
+    font-size: 1.45rem;
+    margin: 2.5rem 0 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .doc :global(h3) {
+    font-size: 1.15rem;
+    margin: 2rem 0 0.5rem;
+  }
+  .doc :global(p),
+  .doc :global(li) {
+    max-width: 75ch;
+  }
+  .doc :global(li) {
+    margin: 0.3rem 0;
+  }
+  .doc :global(:not(pre) > code) {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.05em 0.3em;
+    overflow-wrap: anywhere;
+  }
+  .doc :global(pre) {
+    font-size: 0.85rem;
+  }
+  .doc :global(pre code) {
+    font-size: 1em;
+  }
+  .doc :global(table) {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.95rem;
+    display: block;
+    overflow-x: auto;
+  }
+  .doc :global(th),
+  .doc :global(td) {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+</style>

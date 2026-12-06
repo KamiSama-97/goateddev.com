@@ -3,6 +3,7 @@
 // ABOUTME: Copilot Chat. Steps follow the public github-copilot.md doc; the Copilot steps are marked untested.
 import { centrexPagePath } from "../centrex-pages.ts";
 import { centrex, centrexCommands, vscodeMcpJson } from "../config.ts";
+import { docsLinks } from "../docs-links.ts";
 import { guideWords } from "../guide-words.ts";
 import type { Lang } from "../i18n.ts";
 import GuideSteps, { type GuideStep } from "./GuideSteps.astro";
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const docs = docsLinks(lang);
 const mcpServer = centrexPagePath("mcp-server", lang);
 const safeWrites = centrexPagePath("safe-writes", lang);
 const claudeGuide = centrexPagePath("claude", lang);
@@ -73,7 +75,7 @@ const words = {
     links: [
       ["Use Claude with Genesys Cloud", claudeGuide],
       ["Genesys Cloud MCP server: what Centrex covers and which clients work", mcpServer],
-      ["Using Centrex from GitHub Copilot (full guide)", centrex.copilotGuide],
+      ["Using Centrex from GitHub Copilot (full guide)", docs.githubCopilot],
       ["Questions and problems", centrex.issues],
     ],
   },
@@ -129,7 +131,7 @@ const words = {
     links: [
       ["Conectar Claude a Genesys Cloud", claudeGuide],
       ["Servidor MCP para Genesys Cloud: qué cubre Centrex y qué clientes funcionan", mcpServer],
-      ["Using Centrex from GitHub Copilot (guía completa, en inglés)", centrex.copilotGuide],
+      ["Usar Centrex desde GitHub Copilot (guía completa)", docs.githubCopilot],
       ["Preguntas y problemas", centrex.issues],
     ],
   },

@@ -21,11 +21,13 @@ const englishUrl = new URL(lang === "en" ? path : counterpart, site.origin).href
 const spanishUrl = new URL(lang === "es" ? path : counterpart, site.origin).href;
 const home = localized("/", lang);
 const centrexHome = localized("/centrex/", lang);
+const centrexDocs = localized("/centrex/docs/", lang);
 
 const words = {
   en: {
     switchLabel: "Leer en español",
     switchShort: "ES",
+    docs: "Docs",
     skip: "Skip to content",
     notAffiliated:
       "Centrex is not affiliated with, endorsed by or sponsored by Genesys. Genesys and Genesys Cloud are trademarks of Genesys Cloud Services, Inc.",
@@ -33,6 +35,7 @@ const words = {
   es: {
     switchLabel: "Read in English",
     switchShort: "EN",
+    docs: "Documentación",
     skip: "Saltar al contenido",
     notAffiliated:
       "Centrex no está afiliado, respaldado ni patrocinado por Genesys. Genesys y Genesys Cloud son marcas comerciales de Genesys Cloud Services, Inc.",
@@ -73,6 +76,7 @@ const words = {
         <a class="brand" href={home}>goateddev</a>
         <nav class="top-nav">
           <a href={centrexHome}>Centrex</a>
+          <a href={centrexDocs}>{words.docs}</a>
           {
             !notFound && (
               <a href={counterpart} hreflang={other} lang={other} aria-label={words.switchLabel}>

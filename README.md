@@ -18,6 +18,7 @@ English lives at the root, Spanish under `/es/`, with the same path after the pr
 | `/centrex/safe-writes/`, `/es/centrex/safe-writes/` | Safe writes: plan, approve, apply |
 | `/centrex/claude/`, `/es/centrex/claude/` | Use Claude with Genesys Cloud (guide) |
 | `/centrex/github-copilot/`, `/es/centrex/github-copilot/` | Use GitHub Copilot with Genesys Cloud (guide) |
+| `/centrex/docs/`, `/es/centrex/docs/` | Centrex documentation (one page per file of the public docs repository) |
 | `/centrex/blog/`, `/es/centrex/blog/` | Reserved for Centrex articles |
 
 Centrex pages keep these addresses when the portfolio grows. Every Centrex page exists in both languages, with
@@ -35,12 +36,23 @@ npm run typecheck
 npm run build      # builds dist/ and runs the build checks
 ```
 
+## Documentation pages
+
+The Centrex documentation lives in [src/content/docs/](src/content/docs/), one Markdown file per page:
+`en/<slug>.md` and `es/<slug>.md`, with the same slug. The English pages are copies of the public docs
+repository ([KamiSama-97/centrex-docs](https://github.com/KamiSama-97/centrex-docs)); each page's `source` names
+the file it copies. When that repository changes, update the English page and its Spanish translation together.
+Copies differ from the source only where the source points at itself: links lead to pages of this site, and
+sentences about "this repository" name the public docs repository. The Spanish licence page keeps the English
+text, which is the only one that applies, with a note saying so.
+
 ## Build checks
 
 `npm run build` fails, locally and in the deploy workflow, when the built site has:
 
 - a page without a `<title>` or a meta description, or two pages with the same title;
-- a broken internal link (a page or file of this site that does not exist);
+- a broken internal link (a page or file of this site that does not exist, or an `#anchor` the page does not
+  have);
 - a Centrex page in one language without its counterpart in the other.
 
 The checks are in [scripts/site-checks.ts](scripts/site-checks.ts).

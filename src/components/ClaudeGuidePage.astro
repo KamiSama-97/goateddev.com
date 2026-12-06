@@ -3,6 +3,7 @@
 // ABOUTME: the org with Claude Code, and how a write looks. Steps follow the public claude-code.md doc.
 import { centrexPagePath } from "../centrex-pages.ts";
 import { centrex, centrexCommands, claudeCodeAllowList } from "../config.ts";
+import { docsLinks } from "../docs-links.ts";
 import { guideWords } from "../guide-words.ts";
 import type { Lang } from "../i18n.ts";
 import GuideSteps, { type GuideStep } from "./GuideSteps.astro";
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const docs = docsLinks(lang);
 const mcpServer = centrexPagePath("mcp-server", lang);
 const safeWrites = centrexPagePath("safe-writes", lang);
 const copilotGuide = centrexPagePath("github-copilot", lang);
@@ -60,7 +62,7 @@ const words = {
     links: [
       ["Use GitHub Copilot with Genesys Cloud", copilotGuide],
       ["Genesys Cloud MCP server: what Centrex covers and which clients work", mcpServer],
-      ["Using Centrex from Claude Code (full guide)", centrex.claudeCodeGuide],
+      ["Using Centrex from Claude Code (full guide)", docs.claudeCode],
       ["Questions and problems", centrex.issues],
     ],
   },
@@ -104,7 +106,7 @@ const words = {
     links: [
       ["GitHub Copilot con Genesys Cloud", copilotGuide],
       ["Servidor MCP para Genesys Cloud: qué cubre Centrex y qué clientes funcionan", mcpServer],
-      ["Using Centrex from Claude Code (guía completa, en inglés)", centrex.claudeCodeGuide],
+      ["Usar Centrex desde Claude Code (guía completa)", docs.claudeCode],
       ["Preguntas y problemas", centrex.issues],
     ],
   },
