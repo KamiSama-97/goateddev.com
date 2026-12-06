@@ -3,6 +3,7 @@
 // ABOUTME: Centrex covers, which clients work, install and connect, and the client guides.
 import { centrexPagePath } from "../centrex-pages.ts";
 import { centrex, centrexCommands } from "../config.ts";
+import { docsLinks } from "../docs-links.ts";
 import type { Lang } from "../i18n.ts";
 import "../styles/article.css";
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const docs = docsLinks(lang);
 const safeWrites = centrexPagePath("safe-writes", lang);
 const claudeGuide = centrexPagePath("claude", lang);
 const copilotGuide = centrexPagePath("github-copilot", lang);
@@ -40,7 +42,7 @@ const words = {
     clients: [
       ["Claude Code", "Supported", claudeGuide, "Guide"],
       ["GitHub Copilot in VS Code", "In testing", copilotGuide, "Guide"],
-      ["Devin (Local and CLI)", "In testing", centrex.devinGuide, "Guide"],
+      ["Devin (Local and CLI)", "In testing", docs.devin, "Guide"],
     ],
     clientsNotes: [
       "Centrex's MCP server speaks stdio only. Clients that connect only to remote MCP servers over HTTP, such as Microsoft 365 Copilot and Copilot Studio, cannot use it.",
@@ -58,8 +60,8 @@ const words = {
     links: [
       ["Use Claude with Genesys Cloud: step-by-step guide", claudeGuide],
       ["Use GitHub Copilot with Genesys Cloud: step-by-step guide", copilotGuide],
-      ["Use Centrex from Devin", centrex.devinGuide],
-      ["Full documentation", centrex.docs],
+      ["Use Centrex from Devin", docs.devin],
+      ["Full documentation", docs.home],
       ["centrex on npm", centrex.npm],
     ],
   },
@@ -86,7 +88,7 @@ const words = {
     clients: [
       ["Claude Code", "Compatible", claudeGuide, "Guía"],
       ["GitHub Copilot en VS Code", "En pruebas", copilotGuide, "Guía"],
-      ["Devin (Local y CLI)", "En pruebas", centrex.devinGuide, "Guía (en inglés)"],
+      ["Devin (Local y CLI)", "En pruebas", docs.devin, "Guía"],
     ],
     clientsNotes: [
       "El servidor MCP de Centrex solo habla stdio. Los clientes que solo se conectan a servidores MCP remotos por HTTP, como Microsoft 365 Copilot y Copilot Studio, no pueden usarlo.",
@@ -104,8 +106,8 @@ const words = {
     links: [
       ["Conectar Claude a Genesys Cloud: guía paso a paso", claudeGuide],
       ["GitHub Copilot con Genesys Cloud: guía paso a paso", copilotGuide],
-      ["Usar Centrex desde Devin (en inglés)", centrex.devinGuide],
-      ["Documentación completa (en inglés)", centrex.docs],
+      ["Usar Centrex desde Devin", docs.devin],
+      ["Documentación completa", docs.home],
       ["centrex en npm", centrex.npm],
     ],
   },

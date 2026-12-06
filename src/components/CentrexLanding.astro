@@ -3,6 +3,7 @@
 // ABOUTME: the demo video, why writes are safe, and where to read more.
 import { centrexPagePath } from "../centrex-pages.ts";
 import { centrex, centrexCommands } from "../config.ts";
+import { docsLinks } from "../docs-links.ts";
 import type { Lang } from "../i18n.ts";
 import DemoVideo from "./DemoVideo.astro";
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const docs = docsLinks(lang);
 const mcpServer = centrexPagePath("mcp-server", lang);
 const safeWrites = centrexPagePath("safe-writes", lang);
 const claudeGuide = centrexPagePath("claude", lang);
@@ -45,8 +47,8 @@ const words = {
       ["Safe writes: plan, approve, apply", safeWrites],
       ["Use Claude with Genesys Cloud: step-by-step guide", claudeGuide],
       ["Use GitHub Copilot with Genesys Cloud: step-by-step guide", copilotGuide],
-      ["Documentation", centrex.docs],
-      ["Writing safely: plan, then apply", centrex.writingSafely],
+      ["Documentation", docs.home],
+      ["Writing safely: plan, then apply", docs.writingSafely],
       ["centrex on npm", centrex.npm],
       ["Questions and problems", centrex.issues],
     ],
@@ -79,8 +81,8 @@ const words = {
       ["Escrituras seguras: plan, aprobación y apply", safeWrites],
       ["Conectar Claude a Genesys Cloud: guía paso a paso", claudeGuide],
       ["GitHub Copilot con Genesys Cloud: guía paso a paso", copilotGuide],
-      ["Documentación (en inglés)", centrex.docs],
-      ["Escribir con seguridad: plan y apply (en inglés)", centrex.writingSafely],
+      ["Documentación", docs.home],
+      ["Escribir de forma segura: plan y luego apply", docs.writingSafely],
       ["centrex en npm", centrex.npm],
       ["Preguntas y problemas", centrex.issues],
     ],

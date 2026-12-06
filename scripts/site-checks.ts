@@ -55,19 +55,32 @@ function fileOf(url: string): string {
   return url.endsWith("/") ? `${url}index.html` : url;
 }
 
-function resolves(link: string, page: Page, files: Set<string>): boolean {
+function idsOf(html: string): Set<string> {
+  return new Set([...html.matchAll(/\sid\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)].map((m) => m[1] ?? m[2] ?? ""));
+}
+
+/** Whether an internal link leads to a file of the site and, when it names an anchor, to an element with that id. */
+/** `ids` holds the element ids of each HTML file; a link into another kind of file is not checked for its anchor. */
+function resolves(link: string, page: Page, files: Set<string>, ids: Map<string, Set<string>>): boolean {
   const target = new URL(link, site.origin + page.url);
   if (target.origin !== site.origin) return true;
   let path: string;
+  let anchor: string;
   try {
     path = decodeURIComponent(target.pathname);
+    anchor = decodeURIComponent(target.hash.slice(1));
   } catch {
     return false;
   }
   const candidates = path.endsWith("/")
     ? [fileOf(path)]
     : [path, `${path}/index.html`, `${path}.html`];
-  return candidates.some((candidate) => files.has(candidate));
+  const file = candidates.find((candidate) => files.has(candidate));
+  if (file === undefined) return false;
+  // An empty fragment and "#top" scroll to the top of any page (HTML standard).
+  if (anchor === "" || anchor.toLowerCase() === "top") return true;
+  const targetIds = ids.get(file);
+  return targetIds === undefined || targetIds.has(anchor);
 }
 
 function pagesByTitle(pages: Page[]): Map<string, string[]> {
@@ -84,6 +97,7 @@ export function checkSite(root: string): string[] {
   const files = new Set(listFiles(root));
   const pages = readPages(root);
   const byTitle = pagesByTitle(pages);
+  const ids = new Map(pages.map((page) => [fileOf(page.url), idsOf(page.html)]));
   for (const page of pages) {
     const title = titleOf(page.html);
     if (title === "") problems.push(`${page.url}: missing <title>`);
@@ -93,7 +107,7 @@ export function checkSite(root: string): string[] {
     }
     if (descriptionOf(page.html) === "") problems.push(`${page.url}: missing meta description`);
     for (const link of linksOf(page.html)) {
-      if (!resolves(link, page, files)) {
+      if (!resolves(link, page, files, ids)) {
         problems.push(`${page.url}: broken internal link ${link}`);
       }
     }

@@ -1,0 +1,14 @@
+---
+// ABOUTME: Centrex documentation in English, at /centrex/docs/ and /centrex/docs/<slug>/.
+// ABOUTME: Pages in src/content/docs/en/; frame and menu in components/DocsPage.astro.
+import DocsPage from "../../../components/DocsPage.astro";
+import { type DocPage, docRoutes } from "../../../docs.ts";
+
+export function getStaticPaths() {
+  return docRoutes("en");
+}
+
+const { page } = Astro.props as { page: DocPage };
+---
+
+<DocsPage page={page} lang="en" />

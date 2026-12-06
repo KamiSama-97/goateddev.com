@@ -31,6 +31,12 @@ function builtSite(files: Record<string, string>): string {
   return root;
 }
 
+const centrexWithInstallHeading = page(
+  "Centrex",
+  "Centrex in English",
+  '<h2 id="install">Install</h2><a href="/es/centrex/">ES</a>',
+);
+
 const goodSite = {
   "index.html": page("Home", "The home page", '<a href="/centrex/">Centrex</a>'),
   "centrex/index.html": page("Centrex", "Centrex in English", '<a href="/es/centrex/">ES</a>'),
@@ -97,6 +103,7 @@ describe("checkSite", () => {
     ].join("");
     const root = builtSite({
       ...goodSite,
+      "centrex/index.html": centrexWithInstallHeading,
       "llms.txt": "# llms",
       "about/index.html": page("About", "About", links),
     });
@@ -112,6 +119,25 @@ describe("checkSite", () => {
     expect(checkSite(root)).toEqual([
       "/centrex/claude/: no Spanish counterpart at /es/centrex/claude/",
       "/es/centrex/seguridad/: no English counterpart at /centrex/seguridad/",
+    ]);
+  });
+
+  it("reports an internal link to an anchor the target page does not have", () => {
+    const links = [
+      '<a href="/centrex/#install">exists</a>',
+      '<a href="/centrex/#missing">missing</a>',
+      '<a href="#here">same page</a>',
+      '<a href="#nowhere">same page, missing</a>',
+      '<a href="#">top</a>',
+    ].join("");
+    const root = builtSite({
+      ...goodSite,
+      "centrex/index.html": centrexWithInstallHeading,
+      "about/index.html": page("About", "About", `<h2 id='here'>Here</h2>${links}`),
+    });
+    expect(checkSite(root)).toEqual([
+      "/about/: broken internal link /centrex/#missing",
+      "/about/: broken internal link #nowhere",
     ]);
   });
 

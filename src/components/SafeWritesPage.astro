@@ -2,7 +2,8 @@
 // ABOUTME: "Safe writes: plan, approve, apply" page body, in English or Spanish: why it is safe to let an AI
 // ABOUTME: assistant write to a real Genesys Cloud org. Every claim follows the public "Writing safely" doc.
 import { centrexPagePath } from "../centrex-pages.ts";
-import { centrex, claudeCodeAllowList as allowList } from "../config.ts";
+import { claudeCodeAllowList as allowList } from "../config.ts";
+import { docsLinks } from "../docs-links.ts";
 import type { Lang } from "../i18n.ts";
 import "../styles/article.css";
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const docs = docsLinks(lang);
 const mcpServer = centrexPagePath("mcp-server", lang);
 const claudeGuide = centrexPagePath("claude", lang);
 const copilotGuide = centrexPagePath("github-copilot", lang);
@@ -46,8 +48,8 @@ const words = {
     unattended: "A client that calls tools with no person to answer its prompts must get Centrex only with CENTREX_READ_ONLY=1.",
     moreHeading: "Read more",
     links: [
-      ["Writing safely: plan, then apply (full details)", centrex.writingSafely],
-      ["Never allow-list apply", centrex.neverAllowListApply],
+      ["Writing safely: plan, then apply (full details)", docs.writingSafely],
+      ["Never allow-list apply", docs.neverAllowListApply],
       ["Use Claude with Genesys Cloud: step-by-step guide", claudeGuide],
       ["Use GitHub Copilot with Genesys Cloud: step-by-step guide", copilotGuide],
     ],
@@ -83,8 +85,8 @@ const words = {
     unattended: "Un cliente que llama a herramientas sin una persona que responda sus avisos solo debe recibir Centrex con CENTREX_READ_ONLY=1.",
     moreHeading: "Más información",
     links: [
-      ["Writing safely: plan, then apply (todos los detalles, en inglés)", centrex.writingSafely],
-      ["Never allow-list apply (en inglés)", centrex.neverAllowListApply],
+      ["Escribir de forma segura: plan y luego apply (todos los detalles)", docs.writingSafely],
+      ["Nunca pongas apply en la lista de permitidos", docs.neverAllowListApply],
       ["Conectar Claude a Genesys Cloud: guía paso a paso", claudeGuide],
       ["GitHub Copilot con Genesys Cloud: guía paso a paso", copilotGuide],
     ],
