@@ -1,11 +1,12 @@
 ---
-// ABOUTME: Centrex landing page body, in English or Spanish: what it is, install in two commands,
-// ABOUTME: the demo video, why writes are safe, and where to read more.
+// ABOUTME: Centrex landing page body, in English or Spanish: a full-screen hero, the six actions lit by a
+// ABOUTME: terminal of example conversations, why writes are safe, install, the demo video, where to read more.
 import { centrexPagePath } from "../centrex-pages.ts";
 import { centrex, centrexCommands } from "../config.ts";
 import { docsLinks } from "../docs-links.ts";
 import type { Lang } from "../i18n.ts";
 import DemoVideo from "./DemoVideo.astro";
+import PlanTerminal from "./PlanTerminal.astro";
 
 interface Props {
   lang: Lang;
@@ -33,7 +34,16 @@ const words = {
       ["Using GitHub Copilot in VS Code instead?", copilotGuide],
       ["Other clients", `${mcpServer}#clients`],
     ],
-    videoHeading: "See it working",
+    videoHeading: "For Visual Learners",
+    flowLabel: "The six actions, in the order a request uses them",
+    flow: [
+      ["search", "find the operation"],
+      ["describe", "see what it needs"],
+      ["execute", "run a read"],
+      ["plan", "preview a write"],
+      ["apply", "write what you approved"],
+      ["status", "see where things stand"],
+    ],
     safeHeading: "Why it is safe to hand to an AI assistant",
     safe: [
       ["No write without a plan", "Reads run directly. A write is first a plan that shows what would change, before and after, and writes nothing."],
@@ -67,7 +77,16 @@ const words = {
       ["¿Usas GitHub Copilot en VS Code?", copilotGuide],
       ["Otros clientes", `${mcpServer}#clients`],
     ],
-    videoHeading: "Míralo funcionando",
+    videoHeading: "Para los que aprenden viendo",
+    flowLabel: "Las seis acciones, en el orden en que una petición las usa",
+    flow: [
+      ["search", "busca la operación"],
+      ["describe", "mira qué necesita"],
+      ["execute", "hace una lectura"],
+      ["plan", "muestra la escritura"],
+      ["apply", "escribe lo que aprobaste"],
+      ["status", "mira cómo está todo"],
+    ],
     safeHeading: "Por qué es seguro dárselo a un asistente de IA",
     safe: [
       ["Ninguna escritura sin plan", "Las lecturas se hacen directamente. Una escritura es primero un plan que muestra qué cambiaría, antes y después, y no escribe nada."],
@@ -89,108 +108,958 @@ const words = {
     licence: "Gratis para instalar y usar. Licencia propietaria; el código fuente no es público.",
   },
 }[lang];
+// The heading is shown in two voices: its last clause, after the final comma, is set in italics.
+const cut = words.heading.lastIndexOf(",") + 1;
+const headMain = words.heading.slice(0, cut);
+const headTail = words.heading.slice(cut).trim();
+/** The first clause word by word: each word rises into place on its own. */
+const headWords = headMain.split(" ");
 ---
+<div class="progress" aria-hidden="true"></div>
+
+<section class="hero" data-hero>
+  <div class="atmosphere" aria-hidden="true">
+    <span class="orb orb-left"></span>
+    <span class="orb orb-right"></span>
+    <span class="dots"></span>
+    <span class="spot"></span>
+  </div>
+  <div class="wrap hero-inner">
+    <p class="eyebrow enter" style="--d: 0ms">{words.kicker}</p>
+    <h1>
+      {headWords.map((word, index) => <><span class="w" style={`--i: ${index}`}><span>{word}</span></span>{" "}</>)}
+      <br />
+      <em class="w" style={`--i: ${headWords.length + 1}`}><span>{headTail}</span></em>
+    </h1>
+    <p class="lead enter" style="--d: 700ms">{words.lead}</p>
+    <p class="actions enter" style="--d: 850ms">
+      <a class="btn" href="#install">{words.installHeading}</a>
+      <a class="btn btn-glass" href="#video">{words.videoHeading}</a>
+    </p>
+    <p class="meta enter" style="--d: 1000ms">
+      <code>{install}</code>
+      <span class="bar" aria-hidden="true"></span>
+      <span>Node.js 22+</span>
+    </p>
+  </div>
+</section>
+
+<!-- The six actions over a terminal of example conversations: each action lights when the conversation uses it. -->
+<div class="wrap">
+  <section class="journey" aria-label={words.flowLabel}>
+  <ol class="flow reveal" data-flow>
+    {
+      words.flow.map(([action, hint]) => (
+        <li class="step" data-action={action}>
+          <span class="node" aria-hidden="true" />
+          <span class="name">{action}</span>
+          <span class="hint">{hint}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <div class="demo reveal"><PlanTerminal lang={lang} /></div>
+  </section>
+</div>
 
 <div class="wrap">
-  <section class="hero">
-    <p class="kicker">{words.kicker}</p>
-    <h1>{words.heading}</h1>
-    <p class="lead">{words.lead}</p>
-  </section>
-
-  <section id="install" aria-labelledby="install-heading">
-    <h2 id="install-heading">{words.installHeading}</h2>
-    <p>{words.installStep}</p>
-    <pre><code>{install}</code></pre>
-    <p>{words.connectStep}</p>
-    <pre><code>{connect}</code></pre>
-    <p class="note">
-      {words.guides.map(([label, href], index) => <>{index > 0 && " · "}<a href={href}>{label}</a></>)}
-    </p>
-  </section>
-
-  <section aria-labelledby="video-heading">
-    <h2 id="video-heading">{words.videoHeading}</h2>
-    <DemoVideo lang={lang} />
-  </section>
-
   <section aria-labelledby="safe-heading">
-    <h2 id="safe-heading">{words.safeHeading}</h2>
-    <ul class="points">
+    <h2 id="safe-heading" class="reveal">{words.safeHeading}</h2>
+    <ul class="cards">
       {
-        words.safe.map(([title, text]) => (
-          <li>
-            <h3>{title}</h3>
-            <p>{text}</p>
+        words.safe.map(([title, text], index) => (
+          <li class="slot reveal" style={`transition-delay: ${index * 120}ms`}>
+            <div class="card" data-tilt>
+              <div class="visual" aria-hidden="true">
+                {index === 0 && (
+                  <div class="sheet">
+                    <span class="row dim">plan p_7f3a</span>
+                    <span class="row minus">- name: "Support L1"</span>
+                    <span class="row plus">+ name: "Support Tier 1"</span>
+                    <span class="row dim">writes: 0</span>
+                  </div>
+                )}
+                {index === 1 && (
+                  <div class="ask">
+                    <span class="question">apply p_7f3a?</span>
+                    <span class="keys"><kbd class="yes">y</kbd><kbd>N</kbd></span>
+                  </div>
+                )}
+                {index === 2 && (
+                  <div class="lock">
+                    <span class="switch"><span class="knob" /></span>
+                    <code>CENTREX_READ_ONLY=1</code>
+                  </div>
+                )}
+              </div>
+              <div class="copy-block">
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            </div>
           </li>
         ))
       }
     </ul>
-    <p class="note"><a href={safeWrites}>{words.safeMore}</a></p>
+    <p class="after reveal"><a class="btn btn-glass" href={safeWrites}>{words.safeMore}</a></p>
+  </section>
+
+  <section id="install" aria-labelledby="install-heading">
+    <h2 id="install-heading" class="reveal">{words.installHeading}</h2>
+    <!-- The step texts carry their own "1." and "2."; the list draws the numbers, so they are cut here. -->
+    <ol class="install reveal">
+      <li>
+        <p>{words.installStep.replace(/^\d+\.\s*/, "")}</p>
+        <pre><code>{install}</code></pre>
+      </li>
+      <li>
+        <p>{words.connectStep.replace(/^\d+\.\s*/, "")}</p>
+        <pre><code>{connect}</code></pre>
+      </li>
+    </ol>
+    <p class="guides reveal">
+      {words.guides.map(([label, href]) => <a href={href}>{label}</a>)}
+    </p>
+  </section>
+
+  <section id="video" aria-labelledby="video-heading">
+    <h2 id="video-heading" class="reveal">{words.videoHeading}</h2>
+    <div class="reveal"><DemoVideo lang={lang} /></div>
   </section>
 
   <section aria-labelledby="more-heading">
-    <h2 id="more-heading">{words.moreHeading}</h2>
+    <h2 id="more-heading" class="reveal">{words.moreHeading}</h2>
     <ul class="links">
-      {words.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
+      {
+        words.links.map(([label, href], index) => (
+          <li class="reveal" style={`transition-delay: ${index * 60}ms`}>
+            <a href={href}>{label}</a>
+          </li>
+        ))
+      }
     </ul>
     <p class="note">{words.licence}</p>
   </section>
 </div>
 
+<script>
+  // Pointer effects of the landing page. Only for a mouse (a fine pointer that hovers) and only when
+  // the visitor has not asked for less motion; a phone gets the page without them.
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // The six actions follow the terminal below them: each lights when the conversation uses it, and the
+  // one a refusal stops at is marked. The terminal announces its lines as events on the document.
+  const flow = document.querySelector<HTMLElement>("[data-flow]");
+  if (flow && !calm) {
+    const steps = [...flow.querySelectorAll<HTMLElement>(".step")];
+    const clear = () => steps.forEach((step) => step.classList.remove("done", "on", "halt"));
+    document.addEventListener("centrex:scene", () => {
+      flow.classList.add("playing");
+      clear();
+    });
+    document.addEventListener("centrex:action", (event) => {
+      const name = (event as CustomEvent<string>).detail;
+      for (const step of steps) {
+        if (step.classList.contains("on")) step.classList.replace("on", "done");
+        if (step.dataset.action === name) step.classList.add("on");
+      }
+    });
+    document.addEventListener("centrex:halt", () => {
+      flow.querySelector(".step.on")?.classList.add("halt");
+    });
+  }
+
+  if (fine && !calm) {
+    // Hero: a glow and a patch of dots follow the pointer, and the embers lean away from it.
+    const hero = document.querySelector<HTMLElement>("[data-hero]");
+    if (hero) {
+      const now = { x: 0, y: 0 };
+      const goal = { x: 0, y: 0 };
+      let frame = 0;
+
+      const step = () => {
+        now.x += (goal.x - now.x) * 0.12;
+        now.y += (goal.y - now.y) * 0.12;
+        const box = hero.getBoundingClientRect();
+        hero.style.setProperty("--mx", `${now.x.toFixed(1)}px`);
+        hero.style.setProperty("--my", `${now.y.toFixed(1)}px`);
+        hero.style.setProperty("--ox", ((now.x / box.width) * 2 - 1).toFixed(3));
+        hero.style.setProperty("--oy", ((now.y / box.height) * 2 - 1).toFixed(3));
+        const settled = Math.abs(goal.x - now.x) < 0.5 && Math.abs(goal.y - now.y) < 0.5;
+        frame = settled ? 0 : requestAnimationFrame(step);
+      };
+
+      hero.addEventListener("pointermove", (event) => {
+        const box = hero.getBoundingClientRect();
+        goal.x = event.clientX - box.left;
+        goal.y = event.clientY - box.top;
+        if (!hero.classList.contains("live")) {
+          // First move: start where the pointer is, so the glow does not fly in from a corner.
+          now.x = goal.x;
+          now.y = goal.y;
+          hero.classList.add("live");
+        }
+        if (!frame) frame = requestAnimationFrame(step);
+      });
+      hero.addEventListener("pointerleave", () => hero.classList.remove("live"));
+    }
+
+    // Cards: each tilts a little toward the pointer and is lit from where the pointer is.
+    for (const card of document.querySelectorAll<HTMLElement>("[data-tilt]")) {
+      card.addEventListener("pointermove", (event) => {
+        const box = card.getBoundingClientRect();
+        const x = (event.clientX - box.left) / box.width;
+        const y = (event.clientY - box.top) / box.height;
+        card.style.setProperty("--px", `${(x * 100).toFixed(1)}%`);
+        card.style.setProperty("--py", `${(y * 100).toFixed(1)}%`);
+        card.style.setProperty("--ry", `${((x - 0.5) * 5).toFixed(2)}deg`);
+        card.style.setProperty("--rx", `${((0.5 - y) * 5).toFixed(2)}deg`);
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      });
+    }
+  }
+</script>
+
 <style>
   section {
-    margin-bottom: 3.5rem;
+    margin-bottom: 10rem;
+    scroll-margin-top: 6rem;
   }
+  /* Thin line at the very top that fills as the page scrolls, where the browser can drive it by scroll. */
+  .progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      height: 2px;
+      z-index: 60;
+      background: var(--accent);
+      transform-origin: 0 50%;
+      animation: fill linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  /* The hero fills the first screen; it sits under the fixed header, so it pulls up over main's padding. */
   .hero {
-    max-width: 46rem;
-    padding-top: 1rem;
+    --mx: 50%;
+    --my: 42%;
+    --ox: 0;
+    --oy: 0;
+    position: relative;
+    min-height: 100svh;
+    margin-top: -8rem;
+    margin-bottom: 4rem;
+    padding: 9rem 0 5rem;
+    display: grid;
+    align-items: center;
+    text-align: center;
+    overflow: hidden;
   }
-  .kicker {
-    color: var(--accent-text);
-    font-weight: 600;
-    margin: 0 0 0.5rem;
+  /* Two slow embers and a glow from below stand in for a photograph. */
+  .atmosphere {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 108%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%),
+      radial-gradient(ellipse 40% 35% at 50% 40%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 75%);
+    mask-image: linear-gradient(#000 65%, transparent);
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    background: var(--accent);
+    opacity: 0.4;
+    /* The pointer pushes the embers; the keyframes below keep their own slow drift on transform. */
+    translate: calc(var(--ox) * var(--push)) calc(var(--oy) * var(--push));
+  }
+  .orb-left {
+    --push: -46px;
+    width: 36vw;
+    height: 36vw;
+    max-width: 560px;
+    max-height: 560px;
+    left: -10vw;
+    top: -8vw;
+    animation: drift-left 12s ease-in-out infinite;
+  }
+  .orb-right {
+    --push: 64px;
+    width: 30vw;
+    height: 30vw;
+    max-width: 480px;
+    max-height: 480px;
+    right: -8vw;
+    bottom: 4vw;
+    opacity: 0.3;
+    animation: drift-right 14s ease-in-out infinite;
+  }
+  @keyframes drift-left {
+    50% {
+      transform: translateY(-24px) rotate(2deg) scale(1.06);
+    }
+  }
+  @keyframes drift-right {
+    50% {
+      transform: translateY(24px) rotate(-2deg) scale(0.94);
+    }
+  }
+  /* A field of dots, visible only in a circle: in the middle at rest, around the pointer once it moves. */
+  .dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, var(--strong) 1px, transparent 1.6px);
+    background-size: 26px 26px;
+    opacity: 0.28;
+    mask-image: radial-gradient(circle 300px at var(--mx) var(--my), #000, transparent);
+  }
+  .spot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 560px;
+    height: 560px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 38%, transparent), transparent 65%);
+    translate: calc(var(--mx) - 50%) calc(var(--my) - 50%);
+    opacity: 0;
+    transition: opacity 0.6s var(--ease-out);
+  }
+  .hero:global(.live) .spot {
+    opacity: 1;
+  }
+  .hero-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  /* Hero text comes in on load, one piece after another. */
+  .enter {
+    animation: enter 0.9s var(--ease-out) var(--d) both;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
   }
   h1 {
-    font-size: clamp(2rem, 5vw, 3rem);
-    margin: 0 0 1rem;
+    font-size: clamp(2.5rem, 5.6vw, 4.5rem);
+    line-height: 1.08;
+    max-width: 17ch;
+    margin: 1.75rem 0 1.5rem;
+  }
+  h1 em {
+    font-weight: 400;
+  }
+  /* Each word rises out of its own slot. The slot is a little taller than the line, so no letter is cut. */
+  .w {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding: 0.1em 0.04em 0.16em;
+    margin: -0.1em -0.04em -0.16em;
+  }
+  .w > span {
+    display: inline-block;
+    animation: rise 1s var(--ease-out) calc(var(--i) * 55ms + 120ms) both;
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(115%) rotate(4deg);
+    }
   }
   .lead {
-    font-size: 1.2rem;
-    color: var(--muted);
+    font-size: 1.15rem;
+    max-width: 34rem;
+    margin: 0 0 2.25rem;
+    letter-spacing: 0.01em;
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 0 0 3rem;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
     margin: 0;
+    font: 400 0.75rem/1 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+  .meta code {
+    font-size: 1em;
+    text-transform: none;
+    letter-spacing: 0.04em;
+  }
+  .bar {
+    width: 1px;
+    height: 0.9rem;
+    background: var(--line);
+  }
+  /* The six actions as one line of stops. At rest all are lit; while the script plays, only the ones reached. */
+  .flow {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 3.5rem;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 0.5rem;
+    text-align: center;
+  }
+  /* The stretch of line that leads into each stop; it fills when the stop is reached. */
+  .step:not(:first-child)::before,
+  .step:not(:first-child)::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: calc(50% + 14px);
+    width: calc(100% - 28px);
+    height: 1px;
+    background: var(--line);
+  }
+  .step:not(:first-child)::after {
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transition: transform 0.7s var(--ease-out);
+  }
+  .node {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    margin-bottom: 1rem;
+    transition:
+      background-color 0.4s var(--ease-out),
+      border-color 0.4s var(--ease-out),
+      box-shadow 0.6s var(--ease-out),
+      transform 0.6s var(--ease-out);
+  }
+  .name {
+    font: italic 400 clamp(1.5rem, 2.8vw, 2.4rem) / 1 var(--serif);
+    color: var(--strong);
+    transition:
+      opacity 0.5s var(--ease-out),
+      transform 0.6s var(--ease-out);
+  }
+  .hint {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--muted);
+    max-width: 12ch;
+    transition: opacity 0.5s var(--ease-out);
+  }
+  .flow:global(.playing) .step:not(:global(.done), :global(.on))::after {
+    transform: scaleX(0);
+    transition: none;
+  }
+  .flow:global(.playing) .step:not(:global(.done), :global(.on)) .node {
+    background: transparent;
+    border-color: var(--line);
+  }
+  .flow:global(.playing) .step:not(:global(.done), :global(.on)) .name {
+    opacity: 0.3;
+  }
+  .flow:global(.playing) .step:not(:global(.done), :global(.on)) .hint {
+    opacity: 0;
+  }
+  .flow:global(.playing) .step:global(.done) .hint {
+    opacity: 0.45;
+  }
+  .flow:global(.playing) .step:global(.on) .node {
+    transform: scale(1.35);
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .flow:global(.playing) .step:global(.on) .name {
+    transform: translateY(-3px);
+  }
+  /* A refusal stops here: the stop empties and takes the terminal's red. */
+  .flow:global(.playing) .step:global(.halt) .node {
+    background: transparent;
+    border-color: var(--code-red);
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--code-red) 22%, transparent);
+  }
+  .demo {
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  /* A glow behind the terminal that breathes. */
+  .demo::before {
+    content: "";
+    position: absolute;
+    inset: 12% 8% 20%;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--accent);
+    filter: blur(90px);
+    opacity: 0.3;
+    animation: breathe 7s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.55;
+      transform: scale(1.08);
+    }
+  }
+  /* Faded uppercase row under the install steps: where to go for each assistant. */
+  .guides {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 3rem;
+    margin: 3rem 0 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+  .guides a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.5s var(--ease-out);
+  }
+  .guides a::after {
+    content: " →" / "";
+    color: var(--accent);
+  }
+  .guides a:hover {
+    color: var(--strong);
   }
   h2 {
-    font-size: 1.5rem;
-    margin: 0 0 1rem;
+    font-size: clamp(2.2rem, 5.2vw, 4.25rem);
+    text-align: center;
+    max-width: 18ch;
+    margin: 0 auto 5rem;
   }
-  .note {
-    color: var(--muted);
-    font-size: 0.95rem;
+  /* Headings come into focus as they arrive. */
+  h2.reveal {
+    transition:
+      opacity 0.9s var(--ease-out),
+      transform 0.9s var(--ease-out),
+      filter 0.9s var(--ease-out);
   }
-  .points {
+  :global(.js) h2.reveal:not(.shown) {
+    filter: blur(10px);
+  }
+  /* One wide card on top, two below. Each has a small scene that plays what its text says. */
+  .cards {
     list-style: none;
     padding: 0;
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .slot {
+    perspective: 1400px;
+  }
+  .slot:first-child {
+    grid-column: 1 / -1;
+  }
+  .card {
+    --px: 50%;
+    --py: 0%;
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    padding: 2.5rem;
+    border-radius: 28px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(520px circle at var(--px) var(--py), color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
+      var(--card);
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition:
+      transform 0.3s ease-out,
+      border-color 0.5s var(--ease-out),
+      box-shadow 0.5s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .card:hover {
+      border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+      box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+  }
+  /* The wide card is the loud one: accent colour, text beside its scene. */
+  .slot:first-child .card {
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 3rem;
+    padding: 3rem;
+    border-color: transparent;
+    background:
+      radial-gradient(620px circle at var(--px) var(--py), rgba(255, 255, 255, 0.28), transparent 60%),
+      var(--accent);
+    color: rgba(0, 0, 0, 0.74);
+  }
+  .slot:first-child .card > * {
+    flex: 1;
+    min-width: 0;
+  }
+  .slot:first-child h3 {
+    color: #000;
+    font-size: clamp(2.1rem, 3.8vw, 3.25rem);
+  }
+  .visual {
+    display: grid;
+    place-items: center;
+    min-height: 11rem;
+    border-radius: 18px;
+    background: var(--code-bg);
+    color: var(--code-text);
+    border: 1px solid var(--code-line);
+    font: 400 0.85rem/1.9 var(--mono);
+    overflow: hidden;
+  }
+  .slot:first-child .visual {
+    min-height: 14rem;
+    box-shadow: 0 30px 60px -25px rgba(0, 0, 0, 0.6);
+  }
+  .card h3 {
+    font-size: clamp(1.7rem, 2.6vw, 2.25rem);
+    line-height: 1.04;
+    margin: 0 0 1rem;
+  }
+  .card p {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.45;
+    font-weight: 400;
+  }
+  /* Scene 1: the plan. Its lines arrive one by one once the card is on screen. */
+  .sheet {
+    display: grid;
+    width: min(100%, 22rem);
+    padding: 1rem 1.25rem;
+  }
+  .row {
+    padding: 0 0.6rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-12px);
+    transition:
+      opacity 0.6s var(--ease-out),
+      transform 0.6s var(--ease-out);
+  }
+  .row:nth-child(2) {
+    transition-delay: 0.25s;
+  }
+  .row:nth-child(3) {
+    transition-delay: 0.5s;
+  }
+  .row:nth-child(4) {
+    transition-delay: 0.75s;
+  }
+  .slot:global(.shown) .row,
+  :global(html:not(.js)) .row {
+    opacity: 1;
+    transform: none;
+  }
+  .dim {
+    color: var(--code-muted);
+  }
+  .minus {
+    color: var(--code-red);
+    background: color-mix(in srgb, var(--code-red) 12%, transparent);
+  }
+  .plus {
+    color: var(--code-green);
+    background: color-mix(in srgb, var(--code-green) 12%, transparent);
+  }
+  /* Scene 2: the question, and the y key being pressed again and again. */
+  .ask {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: 1rem;
   }
-  .points li {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 1.25rem 1.5rem;
+  .question {
+    color: var(--code-amber);
   }
-  .points h3 {
-    font-size: 1.05rem;
-    margin: 0 0 0.5rem;
+  .question::after {
+    content: "▍";
+    color: var(--code-accent);
+    animation: blink 1s steps(2) infinite;
   }
-  .points p {
+  .keys {
+    display: flex;
+    gap: 0.6rem;
+  }
+  kbd {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--code-line);
+    border-bottom-width: 3px;
+    font: 500 1rem/1 var(--mono);
+    color: var(--code-muted);
+  }
+  .yes {
+    animation: press 3.2s var(--ease-out) infinite;
+  }
+  @keyframes press {
+    0%,
+    55%,
+    100% {
+      transform: none;
+      background: transparent;
+      color: var(--code-muted);
+      border-color: var(--code-line);
+    }
+    62%,
+    82% {
+      transform: translateY(2px);
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+    }
+  }
+  /* Scene 3: the switch that turns writes off. */
+  .lock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+  .lock code {
+    font-size: 1em;
+    color: var(--code-muted);
+  }
+  .switch {
+    width: 4.5rem;
+    height: 2.5rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: var(--code-line);
+    animation: switch-track 5s var(--ease-out) infinite;
+  }
+  .knob {
+    display: block;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: #fff;
+    animation: switch-knob 5s var(--ease-out) infinite;
+  }
+  @keyframes switch-track {
+    0%,
+    30%,
+    100% {
+      background: var(--code-line);
+    }
+    40%,
+    90% {
+      background: var(--accent);
+    }
+  }
+  @keyframes switch-knob {
+    0%,
+    30%,
+    100% {
+      transform: none;
+    }
+    40%,
+    90% {
+      transform: translateX(2rem);
+    }
+  }
+  .after {
+    text-align: center;
+    margin: 4rem 0 0;
+  }
+  /* Two numbered steps on one lit card, joined by a line from the first number to the second. */
+  .install {
+    list-style: none;
+    counter-reset: step;
+    position: relative;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 3rem;
+    display: grid;
+    gap: 2.75rem;
+    border-radius: 28px;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+    background:
+      radial-gradient(90% 70% at 0% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 60%),
+      radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%),
+      var(--card);
+    box-shadow: 0 50px 120px -50px color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  .install li {
+    counter-increment: step;
+    position: relative;
+    min-width: 0;
+    padding-left: 4.5rem;
+  }
+  .install li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: -0.35rem;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #000;
+    font: 500 1.4rem/1 var(--serif);
+  }
+  .install li:first-child::after {
+    content: "";
+    position: absolute;
+    left: calc(1.5rem - 0.5px);
+    top: 3.15rem;
+    bottom: -2.6rem;
+    width: 1px;
+    background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 25%, transparent));
+  }
+  .install p {
+    margin: 0 0 1rem;
+    font-size: 1.15rem;
+    line-height: 1.4;
+    color: var(--strong);
+  }
+  .install :global(.code-wrap),
+  .install pre {
     margin: 0;
-    color: var(--muted);
+  }
+  .install code::before {
+    content: "$ " / "";
+    color: var(--code-muted);
   }
   .links {
-    padding-left: 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 auto 2.5rem;
+    max-width: 760px;
+    border-top: 1px solid var(--line);
+  }
+  .links li {
+    border-bottom: 1px solid var(--line);
+  }
+  .links a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2rem;
+    padding: 1.25rem 0;
+    font: 400 1.3rem/1.25 var(--serif);
+    text-decoration: none;
+    transition:
+      color 0.3s var(--ease-out),
+      padding-left 0.4s var(--ease-out);
+  }
+  .links a::after {
+    content: "↗" / "";
+    font-family: var(--sans);
+    color: var(--muted);
+    transition:
+      color 0.3s var(--ease-out),
+      transform 0.4s var(--ease-out);
+  }
+  @media (hover: hover) {
+    .links a:hover {
+      padding-left: 0.75rem;
+    }
+    .links a:hover::after {
+      color: var(--accent);
+      transform: translate(3px, -3px);
+    }
+  }
+  .note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin: 0;
+  }
+  @media (max-width: 900px) {
+    section {
+      margin-bottom: 6rem;
+    }
+    h2 {
+      margin-bottom: 3rem;
+    }
+    .flow {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 3rem;
+      margin-bottom: 3rem;
+    }
+    /* Two rows of three: the line into the fourth stop would cross the page, so it is left out. */
+    .step:nth-child(4)::before,
+    .step:nth-child(4)::after {
+      display: none;
+    }
+    .hint {
+      font-size: 0.75rem;
+    }
+    .cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .card,
+    .slot:first-child .card {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2rem;
+      padding: 1.75rem;
+    }
+    .install {
+      padding: 1.5rem;
+      gap: 2.25rem;
+    }
+    .install li {
+      padding-left: 0;
+      padding-top: 3.75rem;
+    }
+    .install li::before {
+      top: 0;
+    }
+    .install li:first-child::after {
+      display: none;
+    }
+    .links a {
+      font-size: 1.1rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row {
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>

@@ -1,0 +1,381 @@
+---
+// ABOUTME: Terminal window on the Centrex landing page that plays five short conversations in a loop: a write
+// ABOUTME: that is approved, a read, a write that is declined, read-only mode and a stale plan. Illustration only.
+import type { Lang } from "../i18n.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+/** What a line is: it decides the colour, the prefix and whether the line is typed out. */
+type Kind = "user" | "tool" | "out" | "minus" | "plus" | "ask" | "ok" | "bad" | "gap";
+/** One line: its kind, its text, the pause after it in ms, and for "ask" the answer typed after the pause. */
+type Line = readonly [kind: Kind, text: string, pause: number, answer?: string];
+/** One conversation: the lines of a single request, from the question to its outcome. */
+type Scene = readonly Line[];
+
+const { lang } = Astro.props;
+const words = {
+  en: {
+    label: "Examples: five requests and how Centrex answers each",
+    title: "claude · centrex mcp",
+    you: "you",
+    scenes: [
+      [
+        ["user", "Rename the queue “Support L1” to “Support Tier 1”", 900],
+        ["gap", "", 200],
+        ["tool", 'centrex search "routing queue"', 500],
+        ["out", "  → getRoutingQueues · putRoutingQueue · 6 more", 500],
+        ["tool", "centrex plan putRoutingQueue", 700],
+        ["out", "  plan p_7f3a · nothing written yet", 250],
+        ["minus", '  - name: "Support L1"', 200],
+        ["plus", '  + name: "Support Tier 1"', 200],
+        ["out", "  permissions: routing:queue:edit", 700],
+        ["gap", "", 100],
+        ["ask", "Apply plan p_7f3a? [y/N] ", 1300, "y"],
+        ["tool", "centrex apply p_7f3a", 700],
+        ["ok", "  ✓ written · re-read · confirmed: true", 300],
+        ["out", "  logged in apply-log.jsonl", 0],
+      ],
+      [
+        ["user", "How many agents are in the Billing queue?", 900],
+        ["gap", "", 200],
+        ["tool", 'centrex search "queue members"', 500],
+        ["out", "  → getRoutingQueueMembers · 3 more", 500],
+        ["tool", "centrex describe getRoutingQueueMembers", 500],
+        ["out", "  GET · read · needs queueId", 600],
+        ["tool", "centrex execute getRoutingQueueMembers", 800],
+        ["ok", "  ✓ 14 members", 300],
+        ["out", "  a read runs directly: no plan, nothing to approve", 0],
+      ],
+      [
+        ["user", "Delete the wrap-up code “Test”", 900],
+        ["gap", "", 200],
+        ["tool", "centrex plan deleteRoutingWrapupcode", 700],
+        ["out", "  plan p_c41e · nothing written yet", 250],
+        ["minus", '  - wrap-up code "Test"', 200],
+        ["out", "  permissions: routing:wrapupCode:delete", 700],
+        ["gap", "", 100],
+        ["ask", "Apply plan p_c41e? [y/N] ", 1500, "N"],
+        ["bad", "  ✗ not approved · nothing written", 300],
+        ["out", "  the wrap-up code is still there", 0],
+      ],
+      [
+        ["user", "Add Ana García to the Sales queue", 900],
+        ["gap", "", 200],
+        ["tool", "centrex status", 500],
+        ["out", "  connected · read-only mode: on", 500],
+        ["tool", 'centrex search "add queue member"', 500],
+        ["out", "  → postRoutingQueueMembers · 2 more", 500],
+        ["tool", "centrex plan postRoutingQueueMembers", 800],
+        ["bad", "  ✗ refused · read-only mode", 400],
+        ["out", "  no plan made, nothing written", 250],
+        ["out", "  refusal logged", 0],
+      ],
+      [
+        ["user", "Set the Sales queue's ACW timeout to 30 seconds", 900],
+        ["gap", "", 200],
+        ["tool", "centrex plan putRoutingQueue", 700],
+        ["out", "  plan p_9b20 · nothing written yet", 250],
+        ["minus", "  - acwSettings.timeoutMs: 60000", 200],
+        ["plus", "  + acwSettings.timeoutMs: 30000", 700],
+        ["gap", "", 100],
+        ["ask", "Apply plan p_9b20? [y/N] ", 1300, "y"],
+        ["tool", "centrex apply p_9b20", 800],
+        ["bad", "  ✗ the queue changed after the plan", 400],
+        ["out", "  nothing written · plan again to see it as it is now", 0],
+      ],
+    ],
+  },
+  es: {
+    label: "Ejemplos: cinco peticiones y cómo responde Centrex a cada una",
+    title: "claude · centrex mcp",
+    you: "tú",
+    scenes: [
+      [
+        ["user", "Renombra la cola «Soporte N1» a «Support Tier 1»", 900],
+        ["gap", "", 200],
+        ["tool", 'centrex search "routing queue"', 500],
+        ["out", "  → getRoutingQueues · putRoutingQueue · 6 más", 500],
+        ["tool", "centrex plan putRoutingQueue", 700],
+        ["out", "  plan p_7f3a · aún no se ha escrito nada", 250],
+        ["minus", '  - name: "Soporte N1"', 200],
+        ["plus", '  + name: "Support Tier 1"', 200],
+        ["out", "  permisos: routing:queue:edit", 700],
+        ["gap", "", 100],
+        ["ask", "¿Aplicar el plan p_7f3a? [s/N] ", 1300, "s"],
+        ["tool", "centrex apply p_7f3a", 700],
+        ["ok", "  ✓ escrito · releído · confirmed: true", 300],
+        ["out", "  anotado en apply-log.jsonl", 0],
+      ],
+      [
+        ["user", "¿Cuántos agentes hay en la cola Facturación?", 900],
+        ["gap", "", 200],
+        ["tool", 'centrex search "queue members"', 500],
+        ["out", "  → getRoutingQueueMembers · 3 más", 500],
+        ["tool", "centrex describe getRoutingQueueMembers", 500],
+        ["out", "  GET · lectura · necesita queueId", 600],
+        ["tool", "centrex execute getRoutingQueueMembers", 800],
+        ["ok", "  ✓ 14 miembros", 300],
+        ["out", "  una lectura se hace directamente: sin plan, nada que aprobar", 0],
+      ],
+      [
+        ["user", "Borra el código de cierre «Test»", 900],
+        ["gap", "", 200],
+        ["tool", "centrex plan deleteRoutingWrapupcode", 700],
+        ["out", "  plan p_c41e · aún no se ha escrito nada", 250],
+        ["minus", '  - código de cierre "Test"', 200],
+        ["out", "  permisos: routing:wrapupCode:delete", 700],
+        ["gap", "", 100],
+        ["ask", "¿Aplicar el plan p_c41e? [s/N] ", 1500, "N"],
+        ["bad", "  ✗ no aprobado · no se ha escrito nada", 300],
+        ["out", "  el código de cierre sigue ahí", 0],
+      ],
+      [
+        ["user", "Añade a Ana García a la cola Ventas", 900],
+        ["gap", "", 200],
+        ["tool", "centrex status", 500],
+        ["out", "  conectado · modo solo lectura: activado", 500],
+        ["tool", 'centrex search "add queue member"', 500],
+        ["out", "  → postRoutingQueueMembers · 2 más", 500],
+        ["tool", "centrex plan postRoutingQueueMembers", 800],
+        ["bad", "  ✗ rechazado · modo solo lectura", 400],
+        ["out", "  no se ha hecho plan, no se ha escrito nada", 250],
+        ["out", "  rechazo anotado", 0],
+      ],
+      [
+        ["user", "Pon el tiempo de ACW de la cola Ventas en 30 segundos", 900],
+        ["gap", "", 200],
+        ["tool", "centrex plan putRoutingQueue", 700],
+        ["out", "  plan p_9b20 · aún no se ha escrito nada", 250],
+        ["minus", "  - acwSettings.timeoutMs: 60000", 200],
+        ["plus", "  + acwSettings.timeoutMs: 30000", 700],
+        ["gap", "", 100],
+        ["ask", "¿Aplicar el plan p_9b20? [s/N] ", 1300, "s"],
+        ["tool", "centrex apply p_9b20", 800],
+        ["bad", "  ✗ la cola cambió después del plan", 400],
+        ["out", "  no se ha escrito nada · haz otro plan para verla como está ahora", 0],
+      ],
+    ],
+  },
+}[lang] satisfies { scenes: readonly Scene[] } & Record<string, unknown>;
+---
+
+<div class="term" role="group" aria-label={words.label}>
+  <div class="term-top">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="term-title">{words.title}</span>
+    <!-- One mark per conversation; the script lights the one that is playing. -->
+    <span class="marks" aria-hidden="true">
+      {words.scenes.map((_, index) => <span class:list={["mark", { on: index === 0 }]} />)}
+    </span>
+  </div>
+  <!-- The first conversation is in the HTML, finished, so it reads without JavaScript; the script plays all five. -->
+  <div class="term-body" data-scenes={JSON.stringify(words.scenes)} style={`--you: "${words.you} › "`}>
+    {words.scenes[0].map(([kind, text, , answer]) => <div class={`ln ${kind}`}>{text}{answer}</div>)}
+  </div>
+</div>
+
+<script>
+  type Line = [kind: string, text: string, pause: number, answer?: string];
+
+  /** How long a finished conversation stays on screen before the next one starts. */
+  const BETWEEN_MS = 1000;
+  const FADE_MS = 250;
+
+  const body = document.querySelector<HTMLElement>(".term-body");
+  const marks = [...document.querySelectorAll<HTMLElement>(".term .mark")];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let onScreen = false;
+  let resume: (() => void) | undefined;
+
+  function wait(ms: number) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  /** Resolves at once while the terminal is on screen, otherwise when it comes back. */
+  function visible() {
+    return onScreen ? Promise.resolve() : new Promise<void>((resolve) => (resume = resolve));
+  }
+
+  /** Tells the page what the conversation is doing, so the line of actions above the terminal can follow it. */
+  function announce(name: string, detail?: string) {
+    document.dispatchEvent(new CustomEvent(`centrex:${name}`, { detail }));
+  }
+
+  async function play(target: HTMLElement, lines: Line[]) {
+    target.textContent = "";
+    announce("scene");
+    for (const [kind, text, pause, answer] of lines) {
+      const action = kind === "tool" ? /^centrex (\w+)/.exec(text)?.[1] : undefined;
+      if (action) announce("action", action);
+      if (kind === "bad") announce("halt");
+      const line = document.createElement("div");
+      line.className = `ln ${kind}`;
+      target.append(line);
+      if (kind === "user" || kind === "tool") {
+        line.classList.add("caret");
+        for (const char of text) {
+          line.textContent += char;
+          await wait(kind === "user" ? 26 : 16);
+        }
+        line.classList.remove("caret");
+      } else {
+        line.textContent = text;
+      }
+      if (answer) {
+        line.classList.add("caret");
+        await wait(pause);
+        line.textContent += answer;
+        line.classList.remove("caret");
+        await wait(400);
+      } else {
+        await wait(pause);
+      }
+    }
+  }
+
+  async function loop(target: HTMLElement) {
+    const scenes: Line[][] = JSON.parse(target.dataset.scenes ?? "[]");
+    for (let index = 0; scenes.length > 0; index = (index + 1) % scenes.length) {
+      await visible();
+      marks.forEach((mark, at) => mark.classList.toggle("on", at === index));
+      target.classList.remove("leaving");
+      await play(target, scenes[index]);
+      await wait(BETWEEN_MS);
+      target.classList.add("leaving");
+      await wait(FADE_MS);
+    }
+  }
+
+  if (body && !reduced) {
+    let started = false;
+    // Plays only while the terminal is on screen; the first conversation starts the first time it is.
+    new IntersectionObserver(
+      (entries) => {
+        onScreen = entries.some((entry) => entry.isIntersecting);
+        if (!onScreen) return;
+        resume?.();
+        resume = undefined;
+        if (!started) {
+          started = true;
+          loop(body);
+        }
+      },
+      { threshold: 0.4 },
+    ).observe(body);
+  }
+</script>
+
+<style>
+  .term {
+    font-family: var(--mono);
+    font-weight: 400;
+    text-align: left;
+    background: var(--code-bg);
+    color: var(--code-text);
+    border: 1px solid var(--code-line);
+    border-radius: var(--radius);
+    box-shadow: 0 40px 100px -40px color-mix(in srgb, var(--accent) 55%, transparent);
+    overflow: hidden;
+    min-width: 0;
+  }
+  .term-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--code-line);
+    font-size: 0.75rem;
+    color: var(--code-muted);
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--code-line);
+  }
+  .term-title {
+    margin-left: 8px;
+  }
+  .marks {
+    margin-left: auto;
+    display: flex;
+    gap: 5px;
+  }
+  .mark {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--code-line);
+    transition:
+      width 0.4s var(--ease-out),
+      background-color 0.4s var(--ease-out);
+  }
+  .mark.on {
+    width: 20px;
+    background: var(--accent);
+  }
+  .term-body {
+    height: 26.5rem;
+    padding: 18px;
+    overflow: hidden;
+    font-size: 0.84rem;
+    line-height: 1.7;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: opacity 0.25s ease-out;
+  }
+  .term-body:global(.leaving) {
+    opacity: 0;
+  }
+  /* Lines are created by the script too, so their rules are global under .term-body. */
+  .term-body :global(.ln) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .term-body :global(.user) {
+    color: #fff;
+  }
+  .term-body :global(.user::before) {
+    content: var(--you);
+    color: var(--code-amber);
+  }
+  .term-body :global(.tool) {
+    color: var(--code-accent);
+  }
+  .term-body :global(.tool::before) {
+    content: "$ ";
+    color: var(--code-muted);
+  }
+  .term-body :global(.out) {
+    color: var(--code-muted);
+  }
+  .term-body :global(.minus) {
+    color: var(--code-red);
+    background: color-mix(in srgb, var(--code-red) 10%, transparent);
+  }
+  .term-body :global(.plus) {
+    color: var(--code-green);
+    background: color-mix(in srgb, var(--code-green) 10%, transparent);
+  }
+  .term-body :global(.ask) {
+    color: var(--code-amber);
+  }
+  .term-body :global(.ok) {
+    color: var(--code-green);
+  }
+  .term-body :global(.bad) {
+    color: var(--code-red);
+  }
+  .term-body :global(.gap) {
+    height: 0.7em;
+  }
+  .term-body :global(.caret::after) {
+    content: "▍";
+    color: var(--code-accent);
+    animation: blink 1s steps(2) infinite;
+  }
+</style>

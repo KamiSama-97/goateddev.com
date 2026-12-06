@@ -1,6 +1,6 @@
 ---
-// ABOUTME: Embedded Centrex demo video from YouTube (privacy-enhanced domain). Until a video id is
-// ABOUTME: set in config.ts it shows a link to the YouTube channel instead of an empty player.
+// ABOUTME: Centrex demo video. Shows our own cover with a play button; the YouTube player (privacy-enhanced
+// ABOUTME: domain) is loaded only on click and starts playing. With no video id set, links to the channel.
 import { centrex } from "../config.ts";
 import type { Lang } from "../i18n.ts";
 
@@ -10,31 +10,66 @@ interface Props {
 
 const { lang } = Astro.props;
 const words = {
-  en: { title: "Centrex demo video", pending: "The demo video is on its way. Meanwhile, watch Centrex on YouTube." },
-  es: { title: "Vídeo de demostración de Centrex", pending: "El vídeo de demostración llega pronto. Mientras, mira Centrex en YouTube." },
+  en: {
+    title: "Centrex demo video",
+    play: "Play the Centrex demo video",
+    hint: "Plays here, from YouTube",
+    pending: "The demo video is on its way. Meanwhile, watch Centrex on YouTube.",
+  },
+  es: {
+    title: "Vídeo de demostración de Centrex",
+    play: "Reproducir el vídeo de demostración de Centrex",
+    hint: "Se reproduce aquí, desde YouTube",
+    pending: "El vídeo de demostración llega pronto. Mientras, mira Centrex en YouTube.",
+  },
 }[lang];
 const id = centrex.demoVideoId;
+// rel=0 keeps the end screen to this channel's videos; the player's own title bar hides once it plays.
+const player = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
 ---
 
 <div class="video">
   {
     id ? (
-      <iframe
-        src={`https://www.youtube-nocookie.com/embed/${id}`}
-        title={words.title}
-        loading="lazy"
-        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-      />
-    ) : (
-      <a class="pending" href={centrex.youtubeChannel}>
+      // A plain link to YouTube without JavaScript; with it, the click swaps the cover for the player.
+      <a
+        class="cover"
+        href={`https://www.youtube.com/watch?v=${id}`}
+        data-player={player}
+        data-title={words.title}
+        aria-label={words.play}
+      >
+        <span class="glow" aria-hidden="true" />
         <span class="play" aria-hidden="true">▶</span>
-        <span>{words.pending}</span>
+        <span class="name">{words.title}</span>
+        <span class="hint">{words.hint}</span>
+      </a>
+    ) : (
+      <a class="cover" href={centrex.youtubeChannel}>
+        <span class="play" aria-hidden="true">▶</span>
+        <span class="hint">{words.pending}</span>
       </a>
     )
   }
 </div>
+
+<script>
+  for (const cover of document.querySelectorAll<HTMLAnchorElement>("a[data-player]")) {
+    cover.addEventListener("click", (event) => {
+      // A modified click (new tab, new window) keeps its normal meaning: open the video on YouTube.
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const frame = document.createElement("iframe");
+      frame.src = cover.dataset.player ?? "";
+      frame.title = cover.dataset.title ?? "";
+      frame.allow = "autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.allowFullscreen = true;
+      cover.replaceWith(frame);
+      frame.focus();
+    });
+  }
+</script>
 
 <style>
   .video {
@@ -43,32 +78,85 @@ const id = centrex.demoVideoId;
     overflow: hidden;
     background: var(--code-bg);
     border: 1px solid var(--line);
+    box-shadow: 0 40px 100px -40px color-mix(in srgb, var(--accent) 45%, transparent);
   }
-  iframe {
+  /* The player is created by the script, so its rule is global under .video. */
+  .video :global(iframe) {
+    display: block;
     width: 100%;
     height: 100%;
     border: 0;
   }
-  .pending {
+  .cover {
+    position: relative;
     height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1rem;
+    gap: 0.6rem;
     padding: 1.5rem;
     text-align: center;
     color: var(--code-text);
     text-decoration: none;
+    overflow: hidden;
+  }
+  .glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 70% at 50% 115%, color-mix(in srgb, var(--accent) 60%, transparent), transparent 70%),
+      radial-gradient(35% 45% at 50% 42%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 75%);
+    transition: transform 1.2s var(--ease-out);
   }
   .play {
+    position: relative;
     display: grid;
     place-items: center;
-    width: 64px;
-    height: 64px;
+    width: 88px;
+    height: 88px;
+    margin-bottom: 1rem;
+    padding-left: 5px;
     border-radius: 50%;
     background: var(--accent);
+    color: #000;
+    font-size: 1.7rem;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent);
+    animation: ring 2.6s var(--ease-out) infinite;
+    transition: transform 0.4s var(--ease-out);
+  }
+  @keyframes ring {
+    to {
+      box-shadow: 0 0 0 26px transparent;
+    }
+  }
+  .name {
+    position: relative;
+    font: 400 clamp(1.5rem, 3.2vw, 2.4rem) / 1.1 var(--serif);
     color: #fff;
-    font-size: 1.4rem;
+  }
+  .hint {
+    position: relative;
+    max-width: 36ch;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--code-muted);
+  }
+  @media (hover: hover) {
+    .cover:hover .play {
+      transform: scale(1.08);
+    }
+    .cover:hover .glow {
+      transform: scale(1.12);
+    }
+  }
+  .cover:active .play {
+    transform: scale(0.96);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .play {
+      animation: none;
+    }
   }
 </style>
