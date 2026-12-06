@@ -37,6 +37,9 @@ const words = {
     switchLabel: "Leer en español",
     switchShort: "ES",
     docs: "Docs",
+    docsShort: "Docs",
+    toLight: "Switch to light theme",
+    toDark: "Switch to dark theme",
     skip: "Skip to content",
     copy: "copy",
     copied: "copied",
@@ -47,6 +50,9 @@ const words = {
     switchLabel: "Read in English",
     switchShort: "EN",
     docs: "Documentación",
+    docsShort: "Docs",
+    toLight: "Cambiar a tema claro",
+    toDark: "Cambiar a tema oscuro",
     skip: "Saltar al contenido",
     copy: "copiar",
     copied: "copiado",
@@ -95,6 +101,10 @@ const words = {
     <!-- Marks that scripts run, so content waiting to be revealed is hidden only when it can be shown again. -->
     <script is:inline>
       document.documentElement.classList.add("js");
+      // The visitor's saved theme goes on before the first paint, so the page never flashes the other one.
+      try {
+        if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
+      } catch {}
     </script>
   </head>
   <body data-copy-label={words.copy} data-copied-label={words.copied}>
@@ -105,8 +115,36 @@ const words = {
         <a class="brand" href={home}>goateddev.</a>
         <nav class="top-nav">
           <a class="product" href={centrexHome}><CentrexMark id="nav-centrex-mark" size={20} />Centrex</a>
-          <a href={centrexDocs}>{words.docs}</a>
+          <a href={centrexDocs}>
+            {
+              words.docs === words.docsShort ? (
+                words.docs
+              ) : (
+                <>
+                  <span class="wide">{words.docs}</span>
+                  <span class="narrow">{words.docsShort}</span>
+                </>
+              )
+            }
+          </a>
           <a href={centrexBlog}>Blog</a>
+          <button
+            class="theme"
+            type="button"
+            data-theme-toggle
+            data-to-light={words.toLight}
+            data-to-dark={words.toDark}
+            aria-label={words.toLight}
+          >
+            <svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+              ></path>
+            </svg>
+            <svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>
+            </svg>
+          </button>
           {
             !notFound && (
               <a class="lang" href={counterpart} hreflang={other} lang={other} aria-label={words.switchLabel}>
@@ -175,6 +213,28 @@ const words = {
   );
   for (const element of document.querySelectorAll(".reveal")) revealer.observe(element);
 
+  // The theme button: dark unless the visitor chose light; the choice is kept for the next visit.
+  const themeButton = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  if (themeButton) {
+    const root = document.documentElement;
+    const isLight = () => root.dataset.theme === "light";
+    const label = () => {
+      themeButton.setAttribute("aria-label", (isLight() ? themeButton.dataset.toDark : themeButton.dataset.toLight) ?? "");
+    };
+    label();
+    themeButton.addEventListener("click", () => {
+      const next = isLight() ? "dark" : "light";
+      if (next === "light") root.dataset.theme = "light";
+      else delete root.dataset.theme;
+      try {
+        localStorage.setItem("theme", next);
+      } catch {
+        // Storage can be blocked; the theme still changes for this page.
+      }
+      label();
+    });
+  }
+
   // The header gets its backdrop once the page has scrolled.
   const top = document.querySelector<HTMLElement>("[data-top]");
   const markScrolled = () => top?.classList.toggle("scrolled", window.scrollY > 24);
@@ -184,16 +244,17 @@ const words = {
 
 <style is:global>
   :root {
-    --bg: #faf7f2;
-    --card: #ffffff;
-    --text: #2a2623;
-    --strong: #0c0a09;
-    --muted: #6b6560;
-    --line: rgba(12, 10, 9, 0.12);
+    /* Dark is the theme every visitor starts with; the header button switches to light. */
+    --bg: #050505;
+    --card: #111111;
+    --text: #d6d3d1;
+    --strong: #ffffff;
+    --muted: #9ca3af;
+    --line: rgba(255, 255, 255, 0.1);
     --accent: #ff4500;
-    --accent-text: #c93600;
-    --glass: rgba(12, 10, 9, 0.04);
-    --warn: #8a5a00;
+    --accent-text: #ff6a33;
+    --glass: rgba(255, 255, 255, 0.05);
+    --warn: #f5c84c;
     /* Code blocks and the terminal stay dark in both themes. */
     --code-bg: #111111;
     --code-text: #e7e2dc;
@@ -208,20 +269,19 @@ const words = {
     --sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
     --serif: "Playfair Display Variable", Georgia, "Times New Roman", serif;
     --mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
-    color-scheme: light dark;
+    color-scheme: dark;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #050505;
-      --card: #111111;
-      --text: #d6d3d1;
-      --strong: #ffffff;
-      --muted: #9ca3af;
-      --line: rgba(255, 255, 255, 0.1);
-      --accent-text: #ff6a33;
-      --glass: rgba(255, 255, 255, 0.05);
-      --warn: #f5c84c;
-    }
+  :root[data-theme="light"] {
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --text: #2a2623;
+    --strong: #0c0a09;
+    --muted: #6b6560;
+    --line: rgba(12, 10, 9, 0.12);
+    --accent-text: #c93600;
+    --glass: rgba(12, 10, 9, 0.04);
+    --warn: #8a5a00;
+    color-scheme: light;
   }
   * {
     box-sizing: border-box;
@@ -455,6 +515,52 @@ const words = {
     align-items: center;
     gap: 0.4rem;
   }
+  /* A long label has a short twin for phones, where the header has no room for it. */
+  .top-nav .narrow {
+    display: none;
+  }
+  /* The theme button needs scripts, so it only shows when they run. It offers the theme it switches to. */
+  .top-nav .theme {
+    display: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0 -0.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      color 0.3s var(--ease-out),
+      transform 0.16s var(--ease-out);
+  }
+  .js .top-nav .theme {
+    display: grid;
+  }
+  .top-nav .theme:active {
+    transform: scale(0.94);
+  }
+  .top-nav .theme svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .top-nav .theme .moon,
+  [data-theme="light"] .top-nav .theme .sun {
+    display: none;
+  }
+  [data-theme="light"] .top-nav .theme .moon {
+    display: block;
+  }
+  @media (hover: hover) {
+    .top-nav .theme:hover {
+      color: var(--strong);
+    }
+  }
   .top-nav .lang {
     color: var(--bg);
     background: var(--strong);
@@ -484,6 +590,24 @@ const words = {
     }
     .top-nav .lang {
       padding: 0.5rem 0.8rem;
+    }
+    .top-nav .centrex-mark,
+    .top-nav .wide {
+      display: none;
+    }
+    .top-nav .narrow {
+      display: inline;
+    }
+  }
+  @media (max-width: 360px) {
+    .wrap {
+      padding: 0 14px;
+    }
+    .brand {
+      font-size: 1.1rem;
+    }
+    .top-nav {
+      gap: 0.55rem;
     }
   }
   main {
