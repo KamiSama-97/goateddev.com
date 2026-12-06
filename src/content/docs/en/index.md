@@ -26,6 +26,42 @@ En español: [goateddev.com/es/centrex](https://goateddev.com/es/centrex/)
 The public documentation repository, [KamiSama-97/centrex-docs](https://github.com/KamiSama-97/centrex-docs), holds this documentation and the issue
 tracker. The source code is not public.
 
+## What you can ask
+
+You ask in your own words. The assistant finds the operations of the Genesys Cloud API, reads your org and
+answers with what it found. These are examples from the [website](https://goateddev.com/centrex/), with
+invented data.
+
+### "Yesterday a call waited 6 minutes and nobody answered. What happened?"
+
+The assistant follows the call through the Architect flow, the queue, the agent's status and the agent's
+routing skills, and names the step that failed.
+
+![Claude troubleshoots a Genesys Cloud call that was not routed to an agent: the flow, the queue and the agent's status pass, and the agent lacks the routing skill the flow asks for](/img/centrex/chat-call-not-routed.png)
+
+### "Review this Architect flow and tell me what is wrong with it"
+
+![Claude reviews a Genesys Cloud Architect flow with Centrex and lists four weak points: a data action with no failure path, a menu that hangs up, a schedule without holidays and a transfer that asks for a rare skill](/img/centrex/chat-flow-review.png)
+
+### "Give Marta the skill Voice"
+
+A write is a plan first. Here someone changed the same agent between the plan and the apply, so Centrex
+refuses and nothing is written.
+
+![Centrex refuses to apply a stale plan: the agent's routing skills changed after the plan, so nothing is written to the Genesys Cloud org](/img/centrex/chat-stale-plan.png)
+
+More things to ask:
+
+- "Which roles does this user have, and in which divisions?"
+- "Show me every queue with no members."
+- "Create a queue called Weekend Support, and check first that it does not exist."
+  ([step by step](/centrex/blog/create-queue-with-claude/))
+- "Export this flow as YAML."
+
+## Watch the demo
+
+[![Watch on YouTube: Centrex demo, MCP server for Genesys Cloud with Claude and GitHub Copilot (safe writes)](/img/centrex/demo-video.jpg)](https://www.youtube.com/watch?v=RPSzSMO5p0I)
+
 ## Install
 
 Centrex needs Node.js 22 or later.
@@ -98,10 +134,39 @@ centrex apply <planId>
 
 The details are in [Writing safely](/centrex/docs/writing-safely/).
 
+## Questions people ask
+
+**Is there an MCP server for Genesys Cloud?**
+Yes: Centrex. It gives an AI assistant the Genesys Cloud Platform API through six actions, with 3,301
+operations in its catalog.
+
+**Which AI assistants work with it?**
+Claude Code is supported. GitHub Copilot in VS Code and Devin are in testing. See
+[Connect it to your agent](#connect-it-to-your-agent).
+
+**Can the assistant change my org without asking?**
+No, unless you allow it. A write needs `apply`, and your client asks you before it runs `apply`. Keep `apply`
+out of every allow-list. With `CENTREX_READ_ONLY=1` no write is possible at all.
+
+**What can the assistant see and do?**
+Only what the roles of the OAuth client you give it allow.
+
+**Does my data leave my machine?**
+Centrex calls only your org's own region. It sends no telemetry.
+
+**Is it free?**
+It is free to install and use. The licence is proprietary and the source code is not public.
+
+**Does it replace CX as Code or Archy?**
+No. See [What Centrex is not](#what-centrex-is-not). It does export and publish Architect flow files without
+Archy: see [Writing safely](/centrex/docs/writing-safely/).
+
 ## Documentation
 
 - [Website: Centrex, the MCP server for Genesys Cloud](https://goateddev.com/centrex/)
   ([en español](https://goateddev.com/es/centrex/))
+- [MCP server for Genesys Cloud: what Centrex covers and which clients work](https://goateddev.com/centrex/mcp-server/)
+- [Safe writes: plan, approve, apply](https://goateddev.com/centrex/safe-writes/)
 - [Use Claude with Genesys Cloud](https://goateddev.com/centrex/claude/), step by step
   ([en español](https://goateddev.com/es/centrex/claude/))
 - [Use GitHub Copilot with Genesys Cloud](https://goateddev.com/centrex/github-copilot/), step by step

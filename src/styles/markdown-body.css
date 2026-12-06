@@ -67,3 +67,12 @@
   color: var(--accent-text);
   white-space: nowrap;
 }
+/* A picture fills the column at most, with the corners of the code blocks. */
+.article .body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}

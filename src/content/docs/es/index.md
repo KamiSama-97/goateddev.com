@@ -26,6 +26,42 @@ En inglés: [goateddev.com/centrex](https://goateddev.com/centrex/)
 El repositorio público de documentación, [KamiSama-97/centrex-docs](https://github.com/KamiSama-97/centrex-docs), contiene esta documentación y el gestor
 de incidencias. El código fuente no es público.
 
+## Qué puedes pedir
+
+Lo pides con tus palabras. El asistente encuentra las operaciones de la API de Genesys Cloud, lee tu org y
+responde con lo que ha encontrado. Estos son ejemplos del [sitio web](https://goateddev.com/es/centrex/), con
+datos inventados.
+
+### «Ayer una llamada esperó 6 minutos y nadie la atendió. ¿Qué pasó?»
+
+El asistente sigue la llamada por el flujo de Architect, la cola, el estado del agente y sus skills de
+routing, y dice en qué paso falló.
+
+![Claude analiza una llamada de Genesys Cloud que no se enrutó a un agente: el flujo, la cola y el estado del agente son correctos, y al agente le falta el skill de routing que pide el flujo](/img/centrex/chat-call-not-routed-es.png)
+
+### «Revisa este flujo de Architect y dime qué le falla»
+
+![Claude revisa un flujo de Architect de Genesys Cloud con Centrex y enumera cuatro puntos débiles: una acción de datos sin salida de fallo, un menú que cuelga, un horario sin festivos y una transferencia que pide un skill poco común](/img/centrex/chat-flow-review-es.png)
+
+### «Dale a Marta el skill Voz»
+
+Una escritura es primero un plan. Aquí alguien cambió al mismo agente entre el plan y el apply, así que Centrex
+lo rechaza y no se escribe nada.
+
+![Centrex rechaza aplicar un plan obsoleto: los skills de routing del agente cambiaron después del plan, así que no se escribe nada en la org de Genesys Cloud](/img/centrex/chat-stale-plan-es.png)
+
+Más cosas que pedir:
+
+- «¿Qué roles tiene este usuario y en qué divisiones?»
+- «Enséñame todas las colas sin miembros.»
+- «Crea una cola llamada Soporte Fin de Semana y comprueba antes que no exista.»
+  ([paso a paso](/es/centrex/blog/create-queue-with-claude/))
+- «Exporta este flujo como YAML.»
+
+## Mira la demo
+
+[![Ver en YouTube: demo de Centrex, servidor MCP para Genesys Cloud con Claude y GitHub Copilot (escrituras seguras)](/img/centrex/demo-video.jpg)](https://www.youtube.com/watch?v=RPSzSMO5p0I)
+
 ## Instalación
 
 Centrex necesita Node.js 22 o posterior.
@@ -98,10 +134,39 @@ centrex apply <planId>
 
 Los detalles están en [Escribir de forma segura](/es/centrex/docs/writing-safely/).
 
+## Preguntas frecuentes
+
+**¿Hay un servidor MCP para Genesys Cloud?**
+Sí: Centrex. Da a un asistente de IA la Platform API de Genesys Cloud con seis acciones, con 3.301
+operaciones en su catálogo.
+
+**¿Con qué asistentes de IA funciona?**
+Claude Code es compatible. GitHub Copilot en VS Code y Devin están en pruebas. Consulta
+[Conéctalo a tu agente](#conéctalo-a-tu-agente).
+
+**¿Puede el asistente cambiar mi org sin preguntar?**
+No, salvo que tú lo permitas. Una escritura necesita `apply`, y tu cliente te pregunta antes de ejecutar `apply`.
+No pongas `apply` en ninguna lista de permitidos. Con `CENTREX_READ_ONLY=1` no es posible ninguna escritura.
+
+**¿Qué puede ver y hacer el asistente?**
+Solo lo que permiten los roles del cliente OAuth que le das.
+
+**¿Salen mis datos de mi equipo?**
+Centrex solo llama a la región de tu propia org. No envía telemetría.
+
+**¿Es gratis?**
+Es gratis para instalar y usar. La licencia es propietaria y el código fuente no es público.
+
+**¿Sustituye a CX as Code o a Archy?**
+No. Consulta [Qué no es Centrex](#qué-no-es-centrex). Sí exporta y publica archivos de flujos de Architect sin
+Archy: consulta [Escribir de forma segura](/es/centrex/docs/writing-safely/).
+
 ## Documentación
 
 - [Sitio web: Centrex, el servidor MCP para Genesys Cloud](https://goateddev.com/es/centrex/)
   ([en inglés](https://goateddev.com/centrex/))
+- [Servidor MCP para Genesys Cloud: qué cubre Centrex y qué clientes funcionan](https://goateddev.com/es/centrex/mcp-server/)
+- [Escrituras seguras: plan, aprobación y apply](https://goateddev.com/es/centrex/safe-writes/)
 - [Usar Claude con Genesys Cloud](https://goateddev.com/es/centrex/claude/), paso a paso
   ([en inglés](https://goateddev.com/centrex/claude/))
 - [Usar GitHub Copilot con Genesys Cloud](https://goateddev.com/es/centrex/github-copilot/), paso a paso
