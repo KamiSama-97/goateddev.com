@@ -1,0 +1,96 @@
+---
+// ABOUTME: List of the Centrex articles in one language, newest first, at /centrex/blog/ and /es/centrex/blog/.
+// ABOUTME: Each entry shows the article's date, title and description.
+import { blogDate, blogPath } from "../blog-links.ts";
+import { postSlug, postsIn } from "../blog.ts";
+import type { Lang } from "../i18n.ts";
+import Base from "../layouts/Base.astro";
+import "../styles/article.css";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const posts = await postsIn(lang);
+
+const words = {
+  en: {
+    title: "Centrex blog: Genesys Cloud how-tos with AI assistants",
+    description:
+      "Step-by-step articles on doing everyday Genesys Cloud work with Claude, GitHub Copilot and other AI assistants through Centrex, with every write approved first.",
+    kicker: "Centrex blog",
+    heading: "Genesys Cloud™ how-tos with AI assistants",
+    lead: "Everyday Genesys Cloud work, done by asking an AI assistant, one step at a time. Every change is a plan you approve first.",
+    listHeading: "Articles",
+  },
+  es: {
+    title: "Blog de Centrex: guías de Genesys Cloud con asistentes de IA",
+    description:
+      "Artículos paso a paso para hacer el trabajo diario de Genesys Cloud con Claude, GitHub Copilot y otros asistentes de IA usando Centrex, aprobando cada cambio.",
+    kicker: "Blog de Centrex",
+    heading: "Guías de Genesys Cloud™ con asistentes de IA",
+    lead: "El trabajo diario de Genesys Cloud, hecho pidiéndoselo a un asistente de IA, paso a paso. Cada cambio es un plan que apruebas antes.",
+    listHeading: "Artículos",
+  },
+}[lang];
+---
+
+<Base title={words.title} description={words.description}>
+  <div class="wrap article">
+    <section class="hero">
+      <p class="kicker">{words.kicker}</p>
+      <h1>{words.heading}</h1>
+      <p class="lead">{words.lead}</p>
+    </section>
+
+    <section aria-labelledby="list-heading">
+      <h2 id="list-heading">{words.listHeading}</h2>
+      <ul class="posts">
+        {
+          posts.map((post) => (
+            <li>
+              <p class="note">
+                <time datetime={blogDate(post.data.date, "iso")}>{blogDate(post.data.date, lang)}</time>
+              </p>
+              <h3>
+                <a href={blogPath(postSlug(post), lang)}>{post.data.title}</a>
+              </h3>
+              <p>{post.data.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .posts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: 46rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .posts li {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+  }
+  .posts .note {
+    margin: 0 0 0.6rem;
+  }
+  .posts h3 a {
+    text-decoration: none;
+  }
+  .posts h3 a:hover {
+    text-decoration: underline;
+  }
+  .posts p:last-child {
+    margin: 0;
+    color: var(--muted);
+  }
+</style>

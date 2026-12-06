@@ -1,12 +1,13 @@
 ---
 // ABOUTME: Frame of a Centrex documentation page: the menu of every page, the page's own contents, and the
-// ABOUTME: Markdown body with styles for its headings, tables and code.
+// ABOUTME: Markdown body. The body's own styles (headings, tables, code) are in styles/markdown-body.css.
 import { render } from "astro:content";
 import { docPath } from "../docs-links.ts";
 import { type DocPage, docSlug, docsIn } from "../docs.ts";
 import type { Lang } from "../i18n.ts";
 import Base from "../layouts/Base.astro";
 import "../styles/article.css";
+import "../styles/markdown-body.css";
 
 interface Props {
   page: DocPage;
@@ -163,71 +164,8 @@ const { title, headTitle, description } = page.data;
     padding-top: 0;
     margin-bottom: 3rem;
   }
-  .body :global(h2),
   .more h2 {
     margin: 5rem 0 1.5rem;
     scroll-margin-top: 6rem;
-  }
-  .body :global(h3) {
-    margin: 2.5rem 0 0.6rem;
-    scroll-margin-top: 6rem;
-  }
-  .body :global(> p),
-  .body :global(> ul),
-  .body :global(> ol) {
-    max-width: 68ch;
-  }
-  /* Bullets are the accent dot of the guide pages. */
-  .body :global(ul) {
-    list-style: none;
-    padding-left: 0;
-  }
-  .body :global(ul > li) {
-    position: relative;
-    padding-left: 1.75rem;
-    margin: 0.8rem 0;
-  }
-  .body :global(ul > li::before) {
-    content: "";
-    position: absolute;
-    left: 0.2rem;
-    top: 0.65em;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-  .body :global(ol > li) {
-    margin: 0.5rem 0;
-  }
-  .body :global(ol > li::marker) {
-    color: var(--accent-text);
-  }
-  .body :global(:not(pre) > code) {
-    background: var(--glass);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 0.08em 0.35em;
-    color: var(--strong);
-    overflow-wrap: anywhere;
-  }
-  .body :global(pre code) {
-    font-size: 1em;
-  }
-  .body :global(.table-wrap),
-  .body :global(.warning) {
-    margin: 1.75rem 0;
-  }
-  /* Markdown tables name their rows in a plain first cell, not a row heading. */
-  .body :global(td:first-child) {
-    font-weight: 500;
-    color: var(--strong);
-  }
-  .body :global(td:first-child code) {
-    background: none;
-    border: 0;
-    padding: 0;
-    color: var(--accent-text);
-    white-space: nowrap;
   }
 </style>

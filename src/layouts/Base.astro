@@ -26,6 +26,7 @@ const spanishUrl = new URL(lang === "es" ? path : counterpart, site.origin).href
 const home = localized("/", lang);
 const centrexHome = localized("/centrex/", lang);
 const centrexDocs = localized("/centrex/docs/", lang);
+const centrexBlog = localized("/centrex/blog/", lang);
 
 const words = {
   en: {
@@ -90,6 +91,7 @@ const words = {
         <nav class="top-nav">
           <a href={centrexHome}>Centrex</a>
           <a href={centrexDocs}>{words.docs}</a>
+          <a href={centrexBlog}>Blog</a>
           {
             !notFound && (
               <a class="lang" href={counterpart} hreflang={other} lang={other} aria-label={words.switchLabel}>

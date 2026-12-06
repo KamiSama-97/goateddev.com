@@ -19,7 +19,7 @@ English lives at the root, Spanish under `/es/`, with the same path after the pr
 | `/centrex/claude/`, `/es/centrex/claude/` | Use Claude with Genesys Cloud (guide) |
 | `/centrex/github-copilot/`, `/es/centrex/github-copilot/` | Use GitHub Copilot with Genesys Cloud (guide) |
 | `/centrex/docs/`, `/es/centrex/docs/` | Centrex documentation (one page per file of the public docs repository) |
-| `/centrex/blog/`, `/es/centrex/blog/` | Reserved for Centrex articles |
+| `/centrex/blog/`, `/es/centrex/blog/` | Centrex articles: the list, and one page per article at `<slug>/` |
 
 Centrex pages keep these addresses when the portfolio grows. Every Centrex page exists in both languages, with
 the same slug.
@@ -45,6 +45,14 @@ the file it copies. When that repository changes, update the English page and it
 Copies differ from the source only where the source points at itself: links lead to pages of this site, and
 sentences about "this repository" name the public docs repository. The Spanish licence page keeps the English
 text, which is the only one that applies, with a note saying so.
+
+## Articles
+
+The Centrex articles live in [src/content/blog/](src/content/blog/), one Markdown file per article:
+`en/<slug>.md` and `es/<slug>.md`, with the same slug. Each file gives its `title`, a `description` of at most
+160 characters and its `date`; the list at `/centrex/blog/` shows them newest first. An article is written in
+both languages: the build fails when one is missing. Before publishing, run every command an article shows and
+check each fact against the Centrex documentation.
 
 ## Build checks
 

@@ -1,0 +1,69 @@
+/* ABOUTME: Styles of a Markdown body inside an article (documentation pages and blog articles): headings, */
+/* ABOUTME: lists, code and tables. Every rule sits under .article .body, so it changes no other page. */
+
+.article .body h2 {
+  margin: 5rem 0 1.5rem;
+  scroll-margin-top: 6rem;
+}
+.article .body h3 {
+  margin: 2.5rem 0 0.6rem;
+  scroll-margin-top: 6rem;
+}
+.article .body > p,
+.article .body > ul,
+.article .body > ol {
+  max-width: 68ch;
+}
+/* Bullets are the accent dot of the guide pages. */
+.article .body ul {
+  list-style: none;
+  padding-left: 0;
+}
+.article .body ul > li {
+  position: relative;
+  padding-left: 1.75rem;
+  margin: 0.8rem 0;
+}
+.article .body ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.2rem;
+  top: 0.65em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.article .body ol > li {
+  margin: 0.5rem 0;
+}
+.article .body ol > li::marker {
+  color: var(--accent-text);
+}
+.article .body :not(pre) > code {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.08em 0.35em;
+  color: var(--strong);
+  overflow-wrap: anywhere;
+}
+.article .body pre code {
+  font-size: 1em;
+}
+.article .body .table-wrap,
+.article .body .warning {
+  margin: 1.75rem 0;
+}
+/* Markdown tables name their rows in a plain first cell, not a row heading. */
+.article .body td:first-child {
+  font-weight: 500;
+  color: var(--strong);
+}
+.article .body td:first-child code {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent-text);
+  white-space: nowrap;
+}

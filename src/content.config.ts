@@ -1,5 +1,5 @@
-// ABOUTME: Content collections of the site: the Centrex documentation, one Markdown file per page and language,
-// ABOUTME: in src/content/docs/<en|es>/<slug>.md. English is copied from the public docs repository.
+// ABOUTME: Content collections of the site: the Centrex documentation and the Centrex articles, one Markdown
+// ABOUTME: file per page and language, in src/content/<docs|blog>/<en|es>/<slug>.md.
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
@@ -19,4 +19,18 @@ const docs = defineCollection({
   }),
 });
 
-export const collections = { docs };
+/** Centrex articles, in src/content/blog/<en|es>/<slug>.md, with the same slug in both languages. */
+const blog = defineCollection({
+  loader: glob({ pattern: "{en,es}/*.md", base: "./src/content/blog" }),
+  schema: z.object({
+    /** The article's heading. */
+    title: z.string(),
+    description: z.string().max(160),
+    /** The day it was published; articles are listed newest first. */
+    date: z.coerce.date(),
+    /** The <title> when it should say more than the heading. */
+    headTitle: z.string().max(70).optional(),
+  }),
+});
+
+export const collections = { docs, blog };
