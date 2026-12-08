@@ -1,7 +1,7 @@
 // ABOUTME: Tests for the structured data (JSON-LD) of the Centrex landing page: what Centrex is, who made
 // ABOUTME: it and when, and the questions the page answers, in both languages.
 import { describe, expect, it } from "vitest";
-import { centrexFaq, centrexStructuredData } from "../src/centrex-schema.ts";
+import { centrexFaq, centrexPageFaq, centrexPageStructuredData, centrexStructuredData } from "../src/centrex-schema.ts";
 
 type Node = Record<string, unknown>;
 
@@ -73,5 +73,74 @@ describe("centrexStructuredData", () => {
 
   it("asks the same number of questions in both languages", () => {
     expect(centrexFaq.es.length).toBe(centrexFaq.en.length);
+  });
+});
+
+describe("centrexPageStructuredData", () => {
+  const slugs = ["mcp-server", "claude", "github-copilot"] as const;
+  const pageNode = (slug: (typeof slugs)[number], lang: "en" | "es", type: string): Node => {
+    const found = centrexPageStructuredData(slug, lang)["@graph"].find((entry: Node) => entry["@type"] === type);
+    if (found === undefined) throw new Error(`no ${type} in the graph of ${slug}`);
+    return found;
+  };
+
+  it("describes each page as an article about Centrex, at its own address", () => {
+    expect(pageNode("mcp-server", "en", "TechArticle")).toMatchObject({
+      url: "https://goateddev.com/centrex/mcp-server/",
+      inLanguage: "en",
+      about: { "@type": "SoftwareApplication", name: "Centrex", url: "https://goateddev.com/centrex/" },
+    });
+    expect(pageNode("claude", "es", "TechArticle")).toMatchObject({
+      url: "https://goateddev.com/es/centrex/claude/",
+      inLanguage: "es",
+      about: { name: "Centrex", url: "https://goateddev.com/es/centrex/" },
+    });
+  });
+
+  it("gives each article its headline, author and dates", () => {
+    const article = pageNode("mcp-server", "en", "TechArticle");
+    expect(article.headline).toBe("Genesys Cloud MCP server for Claude and GitHub Copilot | Centrex");
+    expect(article.author).toMatchObject({ "@type": "Person", name: "Alexis Bermúdez" });
+    expect(article.datePublished).toBe("2026-12-05");
+    expect(pageNode("claude", "en", "TechArticle").datePublished).toBe("2026-12-06");
+    expect(pageNode("github-copilot", "en", "TechArticle").datePublished).toBe("2026-12-06");
+    expect(String(article.dateModified) >= "2026-12-08").toBe(true);
+  });
+
+  it("names the publisher with its profiles and contact on every page", () => {
+    for (const slug of slugs) {
+      expect(pageNode(slug, "en", "Organization")).toMatchObject({
+        name: "goateddev",
+        sameAs: expect.arrayContaining(["https://www.linkedin.com/in/alexis-bermudez/"]),
+        contactPoint: { url: "https://github.com/KamiSama-97/centrex-docs/issues" },
+      });
+    }
+  });
+
+  it("carries the questions of each page, in both languages", () => {
+    for (const slug of slugs) {
+      expect(centrexPageFaq[slug].es).toHaveLength(centrexPageFaq[slug].en.length);
+      for (const lang of ["en", "es"] as const) {
+        const questions = pageNode(slug, lang, "FAQPage").mainEntity as Node[];
+        expect(questions.length).toBeGreaterThanOrEqual(4);
+        for (const question of questions) {
+          expect(question.name).toMatch(/\?$/);
+          expect(question.acceptedAnswer).toMatchObject({ "@type": "Answer", text: expect.stringMatching(/.{20,}/) });
+        }
+      }
+    }
+  });
+
+  it("answers whether Centrex is a connector on the MCP server page", () => {
+    expect(centrexPageFaq["mcp-server"].en.map(([question]) => question).join(" ")).toMatch(/connector/);
+    expect(centrexPageFaq["mcp-server"].es.map(([question]) => question).join(" ")).toMatch(/conector/);
+  });
+
+  it("places the page under Centrex in its breadcrumb", () => {
+    const crumbs = pageNode("claude", "en", "BreadcrumbList").itemListElement as Node[];
+    expect(crumbs.map((crumb) => crumb.item)).toEqual([
+      "https://goateddev.com/centrex/",
+      "https://goateddev.com/centrex/claude/",
+    ]);
   });
 });

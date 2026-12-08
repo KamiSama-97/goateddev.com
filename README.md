@@ -78,7 +78,10 @@ The Centrex landing page tells search and answer engines what Centrex is with st
 in [src/centrex-schema.ts](src/centrex-schema.ts) together with the questions and answers the page shows. Its
 title and meta description are `centrexLanding` in [src/centrex-pages.ts](src/centrex-pages.ts). When the
 content of the landing page changes, set `centrex.landingUpdated` in [src/config.ts](src/config.ts) to that
-day: the page shows the date and the structured data carries it. `/ai/summary.json` and `/ai/faq.json` are
+day: the page shows the date and the structured data carries it. The MCP server, Claude and GitHub Copilot pages
+do the same: their questions are `centrexPageFaq` in that file, and their dates are `centrexPageDates` in
+[src/centrex-pages.ts](src/centrex-pages.ts), where `updated` is set again with every change to the content of
+the page. `/ai/summary.json` and `/ai/faq.json` are
 built from the same facts; [public/.well-known/ai.txt](public/.well-known/ai.txt) is written by hand.
 
 ## Hosting: GitHub Pages with the custom domain

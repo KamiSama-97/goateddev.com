@@ -1,10 +1,12 @@
 ---
 // ABOUTME: "MCP server for Genesys Cloud" page body, in English or Spanish: what an MCP server is, what
 // ABOUTME: Centrex covers, which clients work, install and connect, and the client guides.
-import { centrexPagePath } from "../centrex-pages.ts";
+import { centrexPageDates, centrexPagePath } from "../centrex-pages.ts";
 import { centrex, centrexCommands } from "../config.ts";
 import { docsLinks } from "../docs-links.ts";
 import type { Lang } from "../i18n.ts";
+import Byline from "./Byline.astro";
+import PageFaq from "./PageFaq.astro";
 import "../styles/article.css";
 
 interface Props {
@@ -119,6 +121,7 @@ const words = {
     <p class="kicker">{words.kicker}</p>
     <h1>{words.heading}</h1>
     <p class="lead">{words.lead}</p>
+    <Byline lang={lang} {...centrexPageDates["mcp-server"]} />
   </section>
 
   <section aria-labelledby="what-heading">
@@ -187,6 +190,8 @@ const words = {
     <p class="prose">{words.safe}</p>
     <p><a href={safeWrites}>{words.safeLink}</a></p>
   </section>
+
+  <PageFaq lang={lang} slug="mcp-server" />
 
   <section aria-labelledby="more-heading">
     <h2 id="more-heading">{words.moreHeading}</h2>

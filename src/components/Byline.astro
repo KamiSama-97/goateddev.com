@@ -1,0 +1,54 @@
+---
+// ABOUTME: One line that says who wrote a page and when: the author, the day it first went out and the day it
+// ABOUTME: last changed. The same author and days go in the structured data of the page.
+import { site } from "../config.ts";
+import type { Lang } from "../i18n.ts";
+
+interface Props {
+  lang: Lang;
+  /** Day of the first version, as "2026-12-04". */
+  published: string;
+  /** Day of the last change to the content. */
+  updated: string;
+  /** What the first day is: the publication of a page, or the first release of the software. */
+  first?: "published" | "released";
+  center?: boolean;
+}
+
+const { lang, published, updated, first = "published", center = false } = Astro.props;
+const words = {
+  en: { by: "By", published: "Published", released: "First released", updated: "Updated" },
+  es: { by: "Por", published: "Publicado", released: "Primera versión", updated: "Actualizado" },
+}[lang];
+/** A day such as "2026-12-04" written out in the language of the page: "4 December 2026". */
+const longDate = (day: string) =>
+  new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "es-ES", { dateStyle: "long", timeZone: "UTC" }).format(
+    new Date(day),
+  );
+---
+
+<p class:list={["byline", { center }]}>
+  {words.by} <a class="author" rel="author" href={site.linkedin}>{site.owner}</a>
+  <span aria-hidden="true">·</span>
+  {words[first]} <time datetime={published}>{longDate(published)}</time>
+  <span aria-hidden="true">·</span>
+  {words.updated} <time datetime={updated}>{longDate(updated)}</time>
+</p>
+
+<style>
+  .byline {
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin: 1.5rem 0 0;
+  }
+  .center {
+    text-align: center;
+    margin-top: 0.75rem;
+  }
+  a {
+    color: inherit;
+  }
+  span {
+    margin: 0 0.5em;
+  }
+</style>

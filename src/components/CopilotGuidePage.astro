@@ -1,11 +1,13 @@
 ---
 // ABOUTME: "Use GitHub Copilot with Genesys Cloud" guide body, in English or Spanish: Centrex in VS Code with
 // ABOUTME: Copilot Chat. Steps follow the public github-copilot.md doc; the Copilot steps are marked untested.
-import { centrexPagePath } from "../centrex-pages.ts";
+import { centrexPageDates, centrexPagePath } from "../centrex-pages.ts";
 import { centrex, centrexCommands, vscodeMcpJson } from "../config.ts";
 import { docsLinks } from "../docs-links.ts";
 import { guideWords } from "../guide-words.ts";
 import type { Lang } from "../i18n.ts";
+import Byline from "./Byline.astro";
+import PageFaq from "./PageFaq.astro";
 import GuideSteps, { type GuideStep } from "./GuideSteps.astro";
 import "../styles/article.css";
 
@@ -145,6 +147,7 @@ const writeSteps = [shared.writePlan("Copilot"), words.approve, shared.writeAppl
     <p class="kicker">{words.kicker}</p>
     <h1>{words.heading}</h1>
     <p class="lead">{words.lead}</p>
+    <Byline lang={lang} {...centrexPageDates["github-copilot"]} />
   </section>
 
   <section>
@@ -194,6 +197,8 @@ const writeSteps = [shared.writePlan("Copilot"), words.approve, shared.writeAppl
     <h2 id="other-heading">{words.otherHeading}</h2>
     {words.others.map((other) => <p class="prose">{other}</p>)}
   </section>
+
+  <PageFaq lang={lang} slug="github-copilot" />
 
   <section aria-labelledby="more-heading">
     <h2 id="more-heading">{shared.moreHeading}</h2>

@@ -1,11 +1,13 @@
 ---
 // ABOUTME: "Use Claude with Genesys Cloud" guide body, in English or Spanish: from nothing to a first read of
 // ABOUTME: the org with Claude Code, and how a write looks. Steps follow the public claude-code.md doc.
-import { centrexPagePath } from "../centrex-pages.ts";
+import { centrexPageDates, centrexPagePath } from "../centrex-pages.ts";
 import { centrex, centrexCommands, claudeCodeAllowList } from "../config.ts";
 import { docsLinks } from "../docs-links.ts";
 import { guideWords } from "../guide-words.ts";
 import type { Lang } from "../i18n.ts";
+import Byline from "./Byline.astro";
+import PageFaq from "./PageFaq.astro";
 import GuideSteps, { type GuideStep } from "./GuideSteps.astro";
 import "../styles/article.css";
 
@@ -120,6 +122,7 @@ const writeSteps = [shared.writePlan("Claude"), words.approve, shared.writeApply
     <p class="kicker">{words.kicker}</p>
     <h1>{words.heading}</h1>
     <p class="lead">{words.lead}</p>
+    <Byline lang={lang} {...centrexPageDates["claude"]} />
   </section>
 
   <section aria-labelledby="need-heading">
@@ -162,6 +165,8 @@ const writeSteps = [shared.writePlan("Claude"), words.approve, shared.writeApply
     <p class="prose">{words.readOnly}</p>
     <pre><code>{connectReadOnly}</code></pre>
   </section>
+
+  <PageFaq lang={lang} slug="claude" />
 
   <section aria-labelledby="more-heading">
     <h2 id="more-heading">{shared.moreHeading}</h2>

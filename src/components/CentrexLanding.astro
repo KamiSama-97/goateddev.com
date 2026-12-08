@@ -3,9 +3,10 @@
 // ABOUTME: terminal of example conversations, why writes are safe, install, the demo video, where to read more.
 import { centrexPagePath } from "../centrex-pages.ts";
 import { centrexFaq } from "../centrex-schema.ts";
-import { centrex, centrexCommands, site } from "../config.ts";
+import { centrex, centrexCommands } from "../config.ts";
 import { docsLinks } from "../docs-links.ts";
 import type { Lang } from "../i18n.ts";
+import Byline from "./Byline.astro";
 import CentrexMark from "./CentrexMark.astro";
 import DemoVideo from "./DemoVideo.astro";
 import PlanTerminal from "./PlanTerminal.astro";
@@ -22,11 +23,6 @@ const claudeGuide = centrexPagePath("claude", lang);
 const copilotGuide = centrexPagePath("github-copilot", lang);
 const { install, connect } = centrexCommands;
 const faq = centrexFaq[lang];
-/** A day such as "2026-12-04" written out in the language of the page: "4 December 2026". */
-const longDate = (day: string) =>
-  new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "es-ES", { dateStyle: "long", timeZone: "UTC" }).format(
-    new Date(day),
-  );
 
 const words = {
   en: {
@@ -62,9 +58,6 @@ const words = {
     askCard: "Allow centrex apply?",
     yesKey: "y",
     faqHeading: "Questions and answers",
-    by: "By",
-    released: "First released",
-    updated: "Updated",
     moreHeading: "Read more",
     links: [
       ["Genesys Cloud MCP server: what Centrex covers and which clients work", mcpServer],
@@ -111,9 +104,6 @@ const words = {
     askCard: "¿Permitir centrex apply?",
     yesKey: "s",
     faqHeading: "Preguntas y respuestas",
-    by: "Por",
-    released: "Primera versión",
-    updated: "Actualizado",
     moreHeading: "Más información",
     links: [
       ["Servidor MCP para Genesys Cloud: qué cubre Centrex y qué clientes funcionan", mcpServer],
@@ -274,13 +264,7 @@ const headWords = headMain.split(" ");
       }
     </ul>
     <p class="note">{words.licence}</p>
-    <p class="note byline">
-      {words.by} <a class="author" rel="author" href={site.linkedin}>{site.owner}</a>
-      <span aria-hidden="true">·</span>
-      {words.released} <time datetime={centrex.released}>{longDate(centrex.released)}</time>
-      <span aria-hidden="true">·</span>
-      {words.updated} <time datetime={centrex.landingUpdated}>{longDate(centrex.landingUpdated)}</time>
-    </p>
+    <Byline lang={lang} published={centrex.released} updated={centrex.landingUpdated} first="released" center />
   </section>
 </div>
 
@@ -1054,15 +1038,6 @@ const headWords = headMain.split(" ");
     color: var(--muted);
     font-size: 0.875rem;
     margin: 0;
-  }
-  .byline {
-    margin-top: 0.75rem;
-  }
-  .byline a {
-    color: inherit;
-  }
-  .byline span {
-    margin: 0 0.5em;
   }
   /* Questions and answers: one ruled row each, the question in the serif of the links below. */
   .faq {

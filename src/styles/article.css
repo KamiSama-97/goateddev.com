@@ -237,3 +237,21 @@
     padding: 0.25rem 1.25rem;
   }
 }
+/* Questions and answers: one ruled row each. */
+.article .faq {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.article .faq > div {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.article .faq dt {
+  font: 400 1.25rem/1.25 var(--serif);
+  color: var(--strong);
+  margin: 0 0 0.6rem;
+}
+.article .faq dd {
+  margin: 0;
+  color: var(--muted);
+}

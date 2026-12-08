@@ -2,12 +2,13 @@
 // ABOUTME: "Use GitHub Copilot with Genesys Cloud" guide in English, at /centrex/github-copilot/.
 // ABOUTME: Body in components/CopilotGuidePage.astro; title and description in centrex-pages.ts.
 import { centrexPages } from "../../../centrex-pages.ts";
+import { centrexPageStructuredData } from "../../../centrex-schema.ts";
 import CopilotGuidePage from "../../../components/CopilotGuidePage.astro";
 import Base from "../../../layouts/Base.astro";
 
 const { title, description } = centrexPages["github-copilot"].en;
 ---
 
-<Base title={title} description={description}>
+<Base title={title} description={description} structuredData={centrexPageStructuredData("github-copilot", "en")}>
   <CopilotGuidePage lang="en" />
 </Base>

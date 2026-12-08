@@ -82,6 +82,14 @@ export const centrexPages = {
   },
 } satisfies Record<string, Record<Lang, SearchFacts>>;
 
+/** The day each search page first went out and the day it last changed what it says. Set `updated` again with
+ *  every change to the content of the page: the page shows both dates and its structured data carries them. */
+export const centrexPageDates = {
+  "mcp-server": { published: "2026-12-05", updated: "2026-12-08" },
+  claude: { published: "2026-12-06", updated: "2026-12-08" },
+  "github-copilot": { published: "2026-12-06", updated: "2026-12-08" },
+} satisfies Partial<Record<keyof typeof centrexPages, { published: string; updated: string }>>;
+
 /** The address of a Centrex page in a language: `centrexPagePath("safe-writes", "es")` is `/es/centrex/safe-writes/`. */
 export function centrexPagePath(slug: keyof typeof centrexPages, lang: Lang): string {
   return localized(`/centrex/${slug}/`, lang);
