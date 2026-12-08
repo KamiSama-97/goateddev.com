@@ -16,6 +16,8 @@ export const centrex = {
   docsRepo,
   /** Day of the first release, 0.1.0, from the changelog. */
   released: "2026-12-04",
+  /** Day the documentation pages went out and day one of them last changed what it says. */
+  docsDates: { published: "2026-12-06", updated: "2026-12-06" },
   /** Day the landing page last changed what it says. Set it again with every change to its content. */
   landingUpdated: "2026-12-08",
   issues: `${docsRepo}/issues`,

@@ -1,13 +1,15 @@
 ---
 // ABOUTME: Portfolio home in English, at the root of goateddev.com.
 // ABOUTME: Body in components/Home.astro, shared with the Spanish page.
+import { homeStructuredData } from "../centrex-schema.ts";
 import Home from "../components/Home.astro";
 import Base from "../layouts/Base.astro";
+
+const title = "Alexis Bermúdez · goateddev: AI tools for Genesys Cloud";
+const description =
+  "Alexis Bermúdez, Genesys Cloud consultant, builds tools that connect AI assistants with contact centers, such as Centrex, an MCP server for Genesys Cloud.";
 ---
 
-<Base
-  title="Alexis Bermúdez · goateddev: AI tools for Genesys Cloud"
-  description="Alexis Bermúdez, Genesys Cloud consultant, builds tools that connect AI assistants with contact centers, such as Centrex, an MCP server for Genesys Cloud."
->
+<Base title={title} description={description} structuredData={homeStructuredData("en", description)}>
   <Home lang="en" />
 </Base>

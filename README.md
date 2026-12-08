@@ -81,7 +81,10 @@ content of the landing page changes, set `centrex.landingUpdated` in [src/config
 day: the page shows the date and the structured data carries it. The MCP server, Claude and GitHub Copilot pages
 do the same: their questions are `centrexPageFaq` in that file, and their dates are `centrexPageDates` in
 [src/centrex-pages.ts](src/centrex-pages.ts), where `updated` is set again with every change to the content of
-the page. `/ai/summary.json` and `/ai/faq.json` are
+the page. Documentation pages, articles, the safe writes page and the
+portfolio home carry structured data from the same file and the same byline
+([src/components/Byline.astro](src/components/Byline.astro)); the documentation takes its dates from
+`centrex.docsDates` in [src/config.ts](src/config.ts) and an article from its `date`. `/ai/summary.json` and `/ai/faq.json` are
 built from the same facts; [public/.well-known/ai.txt](public/.well-known/ai.txt) is written by hand.
 
 ## Hosting: GitHub Pages with the custom domain

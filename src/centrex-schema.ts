@@ -1,13 +1,15 @@
-// ABOUTME: Structured data (JSON-LD) of the Centrex landing page and the questions it answers, per language:
-// ABOUTME: what Centrex is, who made it and when, who publishes it and where to reach them.
+// ABOUTME: Structured data (JSON-LD) of every kind of page, per language, and the questions the Centrex pages
+// ABOUTME: answer: what Centrex is, who wrote each page and when, who publishes it and where to reach them.
+import { blogPath } from "./blog-links.ts";
 import { centrexLanding, centrexPageDates, centrexPagePath, centrexPages } from "./centrex-pages.ts";
 import { centrex, site } from "./config.ts";
+import { docPath } from "./docs-links.ts";
 import { type Lang, localized } from "./i18n.ts";
 
 type Faq = [question: string, answer: string][];
 
 /** A Centrex page built around one search query that also answers questions. */
-export type FaqPageSlug = keyof typeof centrexPageDates;
+export type FaqPageSlug = "mcp-server" | "claude" | "github-copilot";
 
 /** The questions the landing page answers, each with its answer. The page shows them and the JSON-LD repeats them. */
 export const centrexFaq: Record<Lang, Faq> = {
@@ -249,66 +251,168 @@ const landingUrl = (lang: Lang) => new URL(localized("/centrex/", lang), site.or
 /** The JSON-LD of the landing page in a language: the publisher, the author, the software and the questions. */
 export function centrexStructuredData(lang: Lang) {
   const page = landingUrl(lang);
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      ...publisherNodes(lang),
-      {
-        "@type": "SoftwareApplication",
-        "@id": `${page}#software`,
-        name: "Centrex",
-        description: centrexLanding[lang].description,
-        url: page,
-        image: `${site.origin}/centrex-og.png`,
-        inLanguage: lang,
-        applicationCategory: "DeveloperApplication",
-        softwareRequirements: words[lang].requirements,
-        downloadUrl: centrex.npm,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        author: person,
-        publisher: organization,
-        datePublished: centrex.released,
-        dateModified: centrex.landingUpdated,
-        sameAs: [centrex.npm, centrex.docsRepo],
-      },
-      faqNode(page, lang, centrexFaq[lang]),
-    ],
-  };
+  return graph(
+    ...publisherNodes(lang),
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${page}#software`,
+      name: "Centrex",
+      description: centrexLanding[lang].description,
+      url: page,
+      image: `${site.origin}/centrex-og.png`,
+      inLanguage: lang,
+      applicationCategory: "DeveloperApplication",
+      softwareRequirements: words[lang].requirements,
+      downloadUrl: centrex.npm,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      author: person,
+      publisher: organization,
+      datePublished: centrex.released,
+      dateModified: centrex.landingUpdated,
+      sameAs: [centrex.npm, centrex.docsRepo],
+    },
+    faqNode(page, lang, centrexFaq[lang]),
+  );
 }
 
-/** The JSON-LD of a search page in a language: an article about Centrex, its questions and where it sits. */
-export function centrexPageStructuredData(slug: FaqPageSlug, lang: Lang) {
-  const landing = landingUrl(lang);
-  const page = new URL(centrexPagePath(slug, lang), site.origin).href;
+type ArticleFacts = {
+  type: "TechArticle" | "BlogPosting";
+  lang: Lang;
+  /** The address of the page, in its language. */
+  path: string;
+  headline: string;
+  description: string;
+  published: string;
+  updated: string;
+  /** The pages above this one, from the Centrex landing page down, as name and address. */
+  trail: [name: string, path: string][];
+};
+
+const absolute = (path: string) => new URL(path, site.origin).href;
+
+/** An article about Centrex and the breadcrumb that places it under the landing page. */
+function articleNodes(facts: ArticleFacts): Record<string, unknown>[] {
+  const landing = landingUrl(facts.lang);
+  const page = absolute(facts.path);
+  const trail = [...facts.trail, [facts.headline, facts.path] as const];
+  return [
+    {
+      "@type": facts.type,
+      "@id": `${page}#article`,
+      headline: facts.headline,
+      description: facts.description,
+      url: page,
+      image: `${site.origin}/centrex-og.png`,
+      inLanguage: facts.lang,
+      about: { "@type": "SoftwareApplication", "@id": `${landing}#software`, name: "Centrex", url: landing },
+      author: person,
+      publisher: organization,
+      datePublished: facts.published,
+      dateModified: facts.updated,
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${page}#breadcrumb`,
+      itemListElement: trail.map(([name, path], index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name,
+        item: absolute(path),
+      })),
+    },
+  ];
+}
+
+const graph = (...nodes: Record<string, unknown>[]) => ({ "@context": "https://schema.org", "@graph": nodes });
+const landingCrumb = (lang: Lang): [string, string] => ["Centrex", localized("/centrex/", lang)];
+const day = (date: Date) => date.toISOString().slice(0, 10);
+
+/** The JSON-LD of a search page in a language: an article about Centrex, where it sits, and its questions
+ *  when the page answers some. */
+export function centrexPageStructuredData(slug: keyof typeof centrexPages, lang: Lang) {
+  const path = centrexPagePath(slug, lang);
   const { title, description } = centrexPages[slug][lang];
-  const { published, updated } = centrexPageDates[slug];
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      ...publisherNodes(lang),
-      {
-        "@type": "TechArticle",
-        "@id": `${page}#article`,
-        headline: title,
-        description,
-        url: page,
-        image: `${site.origin}/centrex-og.png`,
-        inLanguage: lang,
-        about: { "@type": "SoftwareApplication", "@id": `${landing}#software`, name: "Centrex", url: landing },
-        author: person,
-        publisher: organization,
-        datePublished: published,
-        dateModified: updated,
-      },
-      faqNode(page, lang, centrexPageFaq[slug][lang]),
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${page}#breadcrumb`,
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Centrex", item: landing },
-          { "@type": "ListItem", position: 2, name: centrexPages[slug][lang].query, item: page },
-        ],
-      },
-    ],
-  };
+  const faq = slug in centrexPageFaq ? [faqNode(absolute(path), lang, centrexPageFaq[slug as FaqPageSlug][lang])] : [];
+  return graph(
+    ...publisherNodes(lang),
+    ...articleNodes({
+      type: "TechArticle",
+      lang,
+      path,
+      headline: title,
+      description,
+      ...centrexPageDates[slug],
+      trail: [landingCrumb(lang)],
+    }),
+    ...faq,
+  );
+}
+
+const docsName = { en: "Documentation", es: "Documentación" };
+
+/** The JSON-LD of a documentation page: an article about Centrex under the documentation home. */
+export function docStructuredData(slug: string, lang: Lang, page: { title: string; description: string }) {
+  const docsHome: [string, string] = [docsName[lang], docPath("index", lang)];
+  return graph(
+    ...publisherNodes(lang),
+    ...articleNodes({
+      type: "TechArticle",
+      lang,
+      path: docPath(slug, lang),
+      headline: page.title,
+      description: page.description,
+      ...centrex.docsDates,
+      trail: slug === "index" ? [landingCrumb(lang)] : [landingCrumb(lang), docsHome],
+    }),
+  );
+}
+
+/** The JSON-LD of an article of the blog, published and last changed on its day. */
+export function postStructuredData(slug: string, lang: Lang, post: { title: string; description: string; date: Date }) {
+  return graph(
+    ...publisherNodes(lang),
+    ...articleNodes({
+      type: "BlogPosting",
+      lang,
+      path: blogPath(slug, lang),
+      headline: post.title,
+      description: post.description,
+      published: day(post.date),
+      updated: day(post.date),
+      trail: [landingCrumb(lang), ["Blog", blogPath("index", lang)]],
+    }),
+  );
+}
+
+/** The JSON-LD of the list of articles: a blog, dated by its first and its newest article. */
+export function blogIndexStructuredData(lang: Lang, blog: { title: string; description: string; dates: Date[] }) {
+  const days = blog.dates.map(day).sort();
+  const dated = days.length > 0 ? { datePublished: days[0], dateModified: days[days.length - 1] } : {};
+  const page = absolute(blogPath("index", lang));
+  return graph(...publisherNodes(lang), {
+    "@type": "Blog",
+    "@id": `${page}#blog`,
+    name: blog.title,
+    description: blog.description,
+    url: page,
+    inLanguage: lang,
+    author: person,
+    publisher: organization,
+    ...dated,
+  });
+}
+
+/** The JSON-LD of the portfolio home: the site, its owner and the name it publishes under. */
+export function homeStructuredData(lang: Lang, description: string) {
+  const page = absolute(localized("/", lang));
+  return graph(...publisherNodes(lang), {
+    "@type": "WebSite",
+    "@id": `${home}#website`,
+    name: "goateddev",
+    description,
+    url: page,
+    inLanguage: lang,
+    author: person,
+    publisher: organization,
+  });
 }

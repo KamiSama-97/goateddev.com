@@ -8,7 +8,7 @@ interface Props {
   lang: Lang;
   /** Day of the first version, as "2026-12-04". */
   published: string;
-  /** Day of the last change to the content. */
+  /** Day of the last change to the content; not shown when it is the first day. */
   updated: string;
   /** What the first day is: the publication of a page, or the first release of the software. */
   first?: "published" | "released";
@@ -31,8 +31,14 @@ const longDate = (day: string) =>
   {words.by} <a class="author" rel="author" href={site.linkedin}>{site.owner}</a>
   <span aria-hidden="true">·</span>
   {words[first]} <time datetime={published}>{longDate(published)}</time>
-  <span aria-hidden="true">·</span>
-  {words.updated} <time datetime={updated}>{longDate(updated)}</time>
+  {
+    updated !== published && (
+      <>
+        <span aria-hidden="true">·</span>
+        {words.updated} <time datetime={updated}>{longDate(updated)}</time>
+      </>
+    )
+  }
 </p>
 
 <style>

@@ -1,7 +1,16 @@
 // ABOUTME: Tests for the structured data (JSON-LD) of the Centrex landing page: what Centrex is, who made
 // ABOUTME: it and when, and the questions the page answers, in both languages.
 import { describe, expect, it } from "vitest";
-import { centrexFaq, centrexPageFaq, centrexPageStructuredData, centrexStructuredData } from "../src/centrex-schema.ts";
+import {
+  blogIndexStructuredData,
+  centrexFaq,
+  centrexPageFaq,
+  centrexPageStructuredData,
+  centrexStructuredData,
+  docStructuredData,
+  homeStructuredData,
+  postStructuredData,
+} from "../src/centrex-schema.ts";
 
 type Node = Record<string, unknown>;
 
@@ -142,5 +151,113 @@ describe("centrexPageStructuredData", () => {
       "https://goateddev.com/centrex/",
       "https://goateddev.com/centrex/claude/",
     ]);
+  });
+});
+
+const typed = (data: { "@graph": Node[] }, type: string): Node => {
+  const found = data["@graph"].find((entry) => entry["@type"] === type);
+  if (found === undefined) throw new Error(`no ${type} in the graph`);
+  return found;
+};
+const types = (data: { "@graph": Node[] }) => data["@graph"].map((entry) => entry["@type"]);
+
+describe("the safe writes page", () => {
+  it("is an article about Centrex with no questions section", () => {
+    const data = centrexPageStructuredData("safe-writes", "en");
+    expect(typed(data, "TechArticle")).toMatchObject({
+      url: "https://goateddev.com/centrex/safe-writes/",
+      datePublished: "2026-12-05",
+      author: { name: "Alexis Bermúdez" },
+    });
+    expect(types(data)).not.toContain("FAQPage");
+  });
+});
+
+describe("docStructuredData", () => {
+  const page = { title: "Writing safely", description: "What plan shows and what apply checks." };
+
+  it("describes a documentation page as an article about Centrex, under the documentation", () => {
+    const data = docStructuredData("writing-safely", "es", page);
+    expect(typed(data, "TechArticle")).toMatchObject({
+      headline: "Writing safely",
+      description: "What plan shows and what apply checks.",
+      url: "https://goateddev.com/es/centrex/docs/writing-safely/",
+      inLanguage: "es",
+      author: { name: "Alexis Bermúdez" },
+      datePublished: "2026-12-06",
+      about: { name: "Centrex" },
+    });
+    const crumbs = typed(data, "BreadcrumbList").itemListElement as Node[];
+    expect(crumbs.map((crumb) => crumb.item)).toEqual([
+      "https://goateddev.com/es/centrex/",
+      "https://goateddev.com/es/centrex/docs/",
+      "https://goateddev.com/es/centrex/docs/writing-safely/",
+    ]);
+  });
+
+  it("puts the documentation home right under Centrex", () => {
+    const crumbs = typed(docStructuredData("index", "en", page), "BreadcrumbList").itemListElement as Node[];
+    expect(crumbs.map((crumb) => crumb.item)).toEqual([
+      "https://goateddev.com/centrex/",
+      "https://goateddev.com/centrex/docs/",
+    ]);
+  });
+});
+
+describe("postStructuredData", () => {
+  it("describes an article of the blog with its day and author", () => {
+    const data = postStructuredData("create-queue-with-claude", "en", {
+      title: "Create a queue",
+      description: "How to create a queue by asking Claude.",
+      date: new Date("2026-12-06T00:00:00Z"),
+    });
+    expect(typed(data, "BlogPosting")).toMatchObject({
+      headline: "Create a queue",
+      url: "https://goateddev.com/centrex/blog/create-queue-with-claude/",
+      datePublished: "2026-12-06",
+      dateModified: "2026-12-06",
+      author: { "@type": "Person", name: "Alexis Bermúdez" },
+    });
+    const crumbs = typed(data, "BreadcrumbList").itemListElement as Node[];
+    expect(crumbs).toHaveLength(3);
+    expect(crumbs[1]?.item).toBe("https://goateddev.com/centrex/blog/");
+  });
+});
+
+describe("blogIndexStructuredData", () => {
+  it("describes the list of articles as a blog, dated by its first and newest article", () => {
+    const data = blogIndexStructuredData("en", {
+      title: "Centrex blog",
+      description: "Step-by-step articles.",
+      dates: [new Date("2026-12-06T00:00:00Z"), new Date("2026-12-20T00:00:00Z")],
+    });
+    expect(typed(data, "Blog")).toMatchObject({
+      name: "Centrex blog",
+      url: "https://goateddev.com/centrex/blog/",
+      datePublished: "2026-12-06",
+      dateModified: "2026-12-20",
+      author: { name: "Alexis Bermúdez" },
+    });
+  });
+
+  it("carries no dates while there are no articles", () => {
+    const blog = typed(blogIndexStructuredData("es", { title: "Blog", description: "Artículos.", dates: [] }), "Blog");
+    expect(blog).not.toHaveProperty("datePublished");
+    expect(blog.url).toBe("https://goateddev.com/es/centrex/blog/");
+  });
+});
+
+describe("homeStructuredData", () => {
+  it("describes the site and who is behind it", () => {
+    const data = homeStructuredData("en", "Alexis Bermúdez builds tools.");
+    expect(typed(data, "WebSite")).toMatchObject({
+      name: "goateddev",
+      url: "https://goateddev.com/",
+      description: "Alexis Bermúdez builds tools.",
+      inLanguage: "en",
+    });
+    expect(typed(data, "Person")).toMatchObject({ name: "Alexis Bermúdez", jobTitle: "Genesys Cloud consultant" });
+    expect(typed(data, "Organization").name).toBe("goateddev");
+    expect(typed(homeStructuredData("es", "x"), "WebSite").url).toBe("https://goateddev.com/es/");
   });
 });

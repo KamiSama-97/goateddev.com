@@ -3,6 +3,7 @@
 // ABOUTME: Each entry shows the article's date, title and description.
 import { blogDate, blogPath } from "../blog-links.ts";
 import { postSlug, postsIn } from "../blog.ts";
+import { blogIndexStructuredData } from "../centrex-schema.ts";
 import type { Lang } from "../i18n.ts";
 import Base from "../layouts/Base.astro";
 import "../styles/article.css";
@@ -36,7 +37,11 @@ const words = {
 }[lang];
 ---
 
-<Base title={words.title} description={words.description}>
+<Base
+  title={words.title}
+  description={words.description}
+  structuredData={blogIndexStructuredData(lang, { ...words, dates: posts.map((post) => post.data.date) })}
+>
   <div class="wrap article">
     <section class="hero">
       <p class="kicker">{words.kicker}</p>

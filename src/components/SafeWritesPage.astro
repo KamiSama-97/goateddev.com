@@ -1,10 +1,11 @@
 ---
 // ABOUTME: "Safe writes: plan, approve, apply" page body, in English or Spanish: why it is safe to let an AI
 // ABOUTME: assistant write to a real Genesys Cloud org. Every claim follows the public "Writing safely" doc.
-import { centrexPagePath } from "../centrex-pages.ts";
+import { centrexPageDates, centrexPagePath } from "../centrex-pages.ts";
 import { claudeCodeAllowList as allowList } from "../config.ts";
 import { docsLinks } from "../docs-links.ts";
 import type { Lang } from "../i18n.ts";
+import Byline from "./Byline.astro";
 import "../styles/article.css";
 
 interface Props {
@@ -100,6 +101,7 @@ const words = {
     <p class="kicker">{words.kicker}</p>
     <h1>{words.heading}</h1>
     <p class="lead">{words.lead}</p>
+    <Byline lang={lang} {...centrexPageDates["safe-writes"]} />
   </section>
 
   <section aria-labelledby="flow-heading">

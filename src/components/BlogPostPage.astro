@@ -1,11 +1,13 @@
 ---
-// ABOUTME: Frame of a Centrex article: heading, date, the Markdown body, and the other articles to keep
+// ABOUTME: Frame of a Centrex article: heading, byline, the Markdown body, and the other articles to keep
 // ABOUTME: reading. The body's own styles (headings, tables, code) are in styles/markdown-body.css.
 import { render } from "astro:content";
 import { blogDate, blogPath } from "../blog-links.ts";
 import { type BlogPost, postSlug, postsIn } from "../blog.ts";
+import { postStructuredData } from "../centrex-schema.ts";
 import type { Lang } from "../i18n.ts";
 import Base from "../layouts/Base.astro";
+import Byline from "./Byline.astro";
 import "../styles/article.css";
 import "../styles/markdown-body.css";
 
@@ -28,14 +30,18 @@ const words = {
 const { title, headTitle, description, date } = post.data;
 ---
 
-<Base title={`${headTitle ?? title} | ${words.suffix}`} description={description}>
+<Base
+  title={`${headTitle ?? title} | ${words.suffix}`}
+  description={description}
+  structuredData={postStructuredData(current, lang, post.data)}
+>
   <div class="wrap">
     <article class="article post">
       <header class="hero">
         <p class="kicker">{words.suffix}</p>
         <h1>{title}</h1>
         <p class="lead">{description}</p>
-        <p class="note date"><time datetime={blogDate(date, "iso")}>{blogDate(date, lang)}</time></p>
+        <Byline lang={lang} published={blogDate(date, "iso")} updated={blogDate(date, "iso")} />
       </header>
       <div class="body">
         <Content />
@@ -57,9 +63,6 @@ const { title, headTitle, description, date } = post.data;
   }
   .post .hero {
     margin-bottom: 1rem;
-  }
-  .post .date {
-    margin: 1.5rem 0 0;
   }
   .more h2 {
     margin: 5rem 0 1.5rem;
