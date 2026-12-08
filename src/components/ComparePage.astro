@@ -1,0 +1,293 @@
+---
+// ABOUTME: "Genesys Cloud MCP servers compared" page body, in English or Spanish: Centrex next to the other
+// ABOUTME: MCP servers for Genesys Cloud. Facts about the others come only from their own public pages.
+import { centrexPageDates, centrexPagePath } from "../centrex-pages.ts";
+import { centrex } from "../config.ts";
+import { docsLinks } from "../docs-links.ts";
+import type { Lang } from "../i18n.ts";
+import Byline from "./Byline.astro";
+import PageFaq from "./PageFaq.astro";
+import "../styles/article.css";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const docs = docsLinks(lang);
+const mcpServer = centrexPagePath("mcp-server", lang);
+const safeWrites = centrexPagePath("safe-writes", lang);
+
+/** The public page each row of the comparison was read from. Read again and set the date of the page with
+ *  every change: the page says the day the facts were read. */
+const sources = {
+  makingChatbots: "https://github.com/MakingChatbots/genesys-cloud-mcp-server",
+  genesysMcp: "https://github.com/ryanshatz/genesys-mcp",
+  elaichi: "https://elaichi.ai/connectors/genesyscloud/",
+  nexatron: "https://nexatron.io/connectors/genesys-cloud",
+};
+
+const words = {
+  en: {
+    kicker: "Centrex",
+    heading: "Genesys Cloud™ MCP servers compared",
+    lead: "At least five MCP servers connect an AI assistant to Genesys Cloud today, and they are built for different jobs. This page puts them side by side: what each one covers, whether it writes to the org, where it runs, which assistants it works with and what it costs. Centrex is ours; the facts about the other four come from their own public pages.",
+    tableHeading: "The five servers at a glance",
+    head: ["Server", "What it covers", "Writes to the org", "Where it runs", "Assistants it names", "Price and licence"],
+    rows: [
+      [
+        "Centrex",
+        mcpServer,
+        "The whole Platform API: 3,301 operations through six actions, plus recipes for tasks of several steps",
+        "Yes. Every write, a delete included, is a plan you approve; apply re-checks the org before writing",
+        "Your machine (npm package, stdio)",
+        "Claude Code (supported); GitHub Copilot in VS Code and Devin (in testing). Not ChatGPT",
+        "Free to install and use. Proprietary; the source is not public",
+      ],
+      [
+        "Genesys Cloud MCP Server, by MakingChatbots",
+        sources.makingChatbots,
+        "10 tools: queues, conversation volumes, samples, transcripts, sentiment, topics, voice quality and OAuth client usage",
+        "The ten tools it lists all read",
+        "Your machine (npm package or MCP bundle, stdio)",
+        "Claude Desktop, Gemini CLI",
+        "Free. Open source, MIT",
+      ],
+      [
+        "genesys-mcp, by Ryan Shatzkamer",
+        sources.genesysMcp,
+        "73 tools that build: queues, skills, schedules, outbound campaigns, Architect flows and agentic virtual agents. One more tool reads any endpoint. No analytics tools",
+        "Yes, within a fixed list of areas. No deletes; campaigns are created off",
+        "Your own Cloudflare Workers account (HTTP)",
+        "Claude (web, desktop, Claude Code), ChatGPT",
+        "Free. Open source, MIT",
+      ],
+      [
+        "Elaichi",
+        sources.elaichi,
+        "Its page states 3,141 Genesys Cloud tools, among them virtual agents, alerting, analytics and Architect",
+        "Yes: its tool list has create, update and delete tools",
+        "Hosted by Elaichi (HTTP)",
+        "Claude, ChatGPT, Perplexity, Grok, Cursor, Microsoft Copilot",
+        "Commercial. 14-day free trial; free for one person, then 15 US dollars per user a month",
+      ],
+      [
+        "Nexatron",
+        sources.nexatron,
+        "Questions about conversations, queues, users and presence, wrap-up codes and quality evaluations",
+        "No. Its page says it only reads",
+        "Hosted by Nexatron (HTTP)",
+        "Claude, ChatGPT, Microsoft Copilot",
+        "Commercial. Price on request",
+      ],
+    ],
+    pickHeading: "Which one fits which job",
+    picks: [
+      ["You want to ask about conversations and queues, with open-source code you can read", "The Genesys Cloud MCP Server by MakingChatbots: ten read tools for queues, transcripts, sentiment and call quality, on your own machine."],
+      ["You want to build queues, flows and campaigns from Claude on the web or from ChatGPT", "genesys-mcp: it runs on your own Cloudflare account, so assistants that only connect over HTTP can reach it. It has no delete tools."],
+      ["You want a hosted connector for many assistants and many people, and you can pay per user", "Elaichi: nothing to install, each person signs in as themselves, and it names six assistants."],
+      ["You want hosted analytics answers that can never change the org", "Nexatron: read-only by design, with each person's own Genesys Cloud access."],
+      ["You work from a coding assistant and want the whole Platform API, with every change shown before it happens", "Centrex: one package on your machine, six actions over 3,301 operations, and no write without a plan you approved."],
+    ],
+    differentHeading: "What Centrex does differently",
+    different: [
+      ["Six actions, not thousands of tools", "The assistant sees six tools. It searches a catalog of 3,301 operations for the one a task needs, reads its parameters and permissions, and then reads or plans a write. The list of tools stays short however much of the API you use."],
+      ["Every write is a plan, re-checked before it runs", "plan writes nothing: it shows each field before and after, or the whole resource for a delete. You approve it in your assistant. apply then reads the org again and refuses if anything the plan touches changed, writes, confirms the change and logs it."],
+      ["Your credentials stay on your machine", "Centrex is not a hosted service. It signs in with an OAuth client of your org and calls your org's region directly. No telemetry."],
+      ["Recipes for tasks of several steps", "Some jobs take several operations in the right order. Centrex ships recipes for them, found with the same search."],
+      ["Free", "Free to install and use."],
+    ],
+    notHeading: "What Centrex does not do",
+    not: [
+      "It does not work with ChatGPT, or with any assistant that only connects to remote MCP servers over HTTP, such as Microsoft 365 Copilot and Copilot Studio. If you need one of those, pick a server from the table that runs over HTTP.",
+      "Its source code is not public. The documentation, the changelog and the issue tracker are.",
+      "GitHub Copilot in VS Code and Devin are still in testing; only Claude Code is supported today.",
+    ],
+    methodHeading: "Where these facts come from",
+    method: "The facts about Centrex come from its documentation. The facts about the other four servers were read on 8 December 2026 from the pages below, and say only what those pages state. Products change: check the page of each one before you decide.",
+    wrong: "Something here wrong or out of date? Tell us and we will fix it:",
+    wrongLink: "open an issue",
+    trademark: "The names of the other products belong to their owners. Centrex is not affiliated with any of them, or with Genesys.",
+    moreHeading: "Read more",
+    links: [
+      ["What Centrex is: the MCP server for Genesys Cloud", mcpServer],
+      ["Safe writes: plan, approve, apply", safeWrites],
+      ["Full documentation", docs.home],
+    ],
+  },
+  es: {
+    kicker: "Centrex",
+    heading: "Comparativa de servidores MCP para Genesys Cloud™",
+    lead: "Hoy hay al menos cinco servidores MCP que conectan un asistente de IA con Genesys Cloud, y cada uno está hecho para un trabajo distinto. Esta página los pone lado a lado: qué cubre cada uno, si escribe en la org, dónde corre, con qué asistentes funciona y cuánto cuesta. Centrex es nuestro; los datos de los otros cuatro salen de sus propias páginas públicas.",
+    tableHeading: "Los cinco servidores de un vistazo",
+    head: ["Servidor", "Qué cubre", "Escribe en la org", "Dónde corre", "Asistentes que nombra", "Precio y licencia"],
+    rows: [
+      [
+        "Centrex",
+        mcpServer,
+        "Toda la Platform API: 3.301 operaciones con seis acciones, más recetas para tareas de varios pasos",
+        "Sí. Cada escritura, incluido un borrado, es un plan que apruebas; apply vuelve a revisar la org antes de escribir",
+        "Tu equipo (paquete npm, stdio)",
+        "Claude Code (compatible); GitHub Copilot en VS Code y Devin (en pruebas). ChatGPT no",
+        "Gratis de instalar y usar. Propietario; el código no es público",
+      ],
+      [
+        "Genesys Cloud MCP Server, de MakingChatbots",
+        sources.makingChatbots,
+        "10 herramientas: colas, volumen de conversaciones, muestras, transcripciones, sentimiento, temas, calidad de voz y uso de clientes OAuth",
+        "Las diez herramientas que lista leen",
+        "Tu equipo (paquete npm o MCP bundle, stdio)",
+        "Claude Desktop, Gemini CLI",
+        "Gratis. Código abierto, MIT",
+      ],
+      [
+        "genesys-mcp, de Ryan Shatzkamer",
+        sources.genesysMcp,
+        "73 herramientas que construyen: colas, skills, horarios, campañas de outbound, flujos de Architect y agentes virtuales. Otra herramienta lee cualquier endpoint. Sin herramientas de analítica",
+        "Sí, dentro de una lista fija de áreas. Sin borrados; las campañas se crean apagadas",
+        "Tu propia cuenta de Cloudflare Workers (HTTP)",
+        "Claude (web, escritorio, Claude Code), ChatGPT",
+        "Gratis. Código abierto, MIT",
+      ],
+      [
+        "Elaichi",
+        sources.elaichi,
+        "Su página indica 3.141 herramientas de Genesys Cloud, entre ellas agentes virtuales, alertas, analítica y Architect",
+        "Sí: su lista tiene herramientas de crear, actualizar y borrar",
+        "Alojado por Elaichi (HTTP)",
+        "Claude, ChatGPT, Perplexity, Grok, Cursor, Microsoft Copilot",
+        "Comercial. Prueba gratis de 14 días; gratis para una persona, luego 15 dólares por usuario al mes",
+      ],
+      [
+        "Nexatron",
+        sources.nexatron,
+        "Preguntas sobre conversaciones, colas, usuarios y presencia, códigos de cierre y evaluaciones de calidad",
+        "No. Su página dice que solo lee",
+        "Alojado por Nexatron (HTTP)",
+        "Claude, ChatGPT, Microsoft Copilot",
+        "Comercial. Precio bajo consulta",
+      ],
+    ],
+    pickHeading: "Cuál encaja con cada trabajo",
+    picks: [
+      ["Quieres preguntar por conversaciones y colas, con código abierto que puedes leer", "El Genesys Cloud MCP Server de MakingChatbots: diez herramientas de lectura para colas, transcripciones, sentimiento y calidad de llamada, en tu propio equipo."],
+      ["Quieres construir colas, flujos y campañas desde Claude en la web o desde ChatGPT", "genesys-mcp: corre en tu propia cuenta de Cloudflare, así que llegan a él los asistentes que solo se conectan por HTTP. No tiene herramientas de borrado."],
+      ["Quieres un conector alojado para muchos asistentes y muchas personas, y puedes pagar por usuario", "Elaichi: nada que instalar, cada persona entra con su propia cuenta y nombra seis asistentes."],
+      ["Quieres respuestas de analítica alojadas que nunca puedan cambiar la org", "Nexatron: de solo lectura por diseño, con el acceso a Genesys Cloud de cada persona."],
+      ["Trabajas desde un asistente de código y quieres toda la Platform API, viendo cada cambio antes de que ocurra", "Centrex: un paquete en tu equipo, seis acciones sobre 3.301 operaciones y ninguna escritura sin un plan que hayas aprobado."],
+    ],
+    differentHeading: "Qué hace distinto Centrex",
+    different: [
+      ["Seis acciones, no miles de herramientas", "El asistente ve seis herramientas. Busca en un catálogo de 3.301 operaciones la que necesita la tarea, lee sus parámetros y permisos, y luego lee o planifica una escritura. La lista de herramientas sigue siendo corta uses la parte de la API que uses."],
+      ["Cada escritura es un plan, revisado otra vez antes de ejecutarse", "plan no escribe nada: muestra cada campo antes y después, o el recurso entero en un borrado. Lo apruebas en tu asistente. Después apply vuelve a leer la org y se niega si cambió algo que el plan toca, escribe, confirma el cambio y lo registra."],
+      ["Tus credenciales se quedan en tu equipo", "Centrex no es un servicio alojado. Inicia sesión con un cliente OAuth de tu org y llama directamente a la región de tu org. Sin telemetría."],
+      ["Recetas para tareas de varios pasos", "Algunos trabajos necesitan varias operaciones en el orden correcto. Centrex trae recetas para ellos, que se encuentran con la misma búsqueda."],
+      ["Gratis", "Gratis de instalar y usar."],
+    ],
+    notHeading: "Qué no hace Centrex",
+    not: [
+      "No funciona con ChatGPT ni con ningún asistente que solo se conecte a servidores MCP remotos por HTTP, como Microsoft 365 Copilot y Copilot Studio. Si necesitas uno de esos, elige en la tabla un servidor que funcione por HTTP.",
+      "Su código no es público. La documentación, el registro de cambios y el gestor de incidencias sí lo son.",
+      "GitHub Copilot en VS Code y Devin siguen en pruebas; hoy solo Claude Code es compatible.",
+    ],
+    methodHeading: "De dónde salen estos datos",
+    method: "Los datos de Centrex salen de su documentación. Los datos de los otros cuatro servidores se leyeron el 8 de diciembre de 2026 en las páginas de abajo, y solo dicen lo que esas páginas afirman. Los productos cambian: revisa la página de cada uno antes de decidir.",
+    wrong: "¿Hay algo incorrecto o desactualizado? Dínoslo y lo corregimos:",
+    wrongLink: "abre una incidencia",
+    trademark: "Los nombres de los otros productos pertenecen a sus dueños. Centrex no está afiliado a ninguno de ellos ni a Genesys.",
+    moreHeading: "Más información",
+    links: [
+      ["Qué es Centrex: el servidor MCP para Genesys Cloud", mcpServer],
+      ["Escrituras seguras: plan, aprobación y apply", safeWrites],
+      ["Documentación completa", docs.home],
+    ],
+  },
+}[lang];
+
+/** The rows that are not Centrex, for the list of sources. */
+const others = words.rows.slice(1);
+---
+
+<div class="wrap article">
+  <section class="hero">
+    <p class="kicker">{words.kicker}</p>
+    <h1>{words.heading}</h1>
+    <p class="lead">{words.lead}</p>
+    <Byline lang={lang} {...centrexPageDates.compare} />
+  </section>
+
+  <section aria-labelledby="table-heading">
+    <h2 id="table-heading">{words.tableHeading}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>{words.head.map((head) => <th scope="col">{head}</th>)}</tr>
+        </thead>
+        <tbody>
+          {
+            words.rows.map(([name, href, ...cells]) => (
+              <tr>
+                <th scope="row"><a href={href}>{name}</a></th>
+                {cells.map((cell) => <td>{cell}</td>)}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="pick-heading">
+    <h2 id="pick-heading">{words.pickHeading}</h2>
+    <ul class="points">
+      {
+        words.picks.map(([need, answer]) => (
+          <li>
+            <h3>{need}</h3>
+            <p>{answer}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="different-heading">
+    <h2 id="different-heading">{words.differentHeading}</h2>
+    <ul class="points">
+      {
+        words.different.map(([title, text]) => (
+          <li>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="not-heading">
+    <h2 id="not-heading">{words.notHeading}</h2>
+    <ul class="prose">
+      {words.not.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="method-heading">
+    <h2 id="method-heading">{words.methodHeading}</h2>
+    <p class="prose">{words.method}</p>
+    <ul class="links">
+      {others.map(([name, href]) => <li><a href={href}>{name}</a></li>)}
+    </ul>
+    <p class="note prose">{words.wrong} <a href={centrex.issues}>{words.wrongLink}</a>.</p>
+    <p class="note prose">{words.trademark}</p>
+  </section>
+
+  <PageFaq lang={lang} slug="compare" />
+
+  <section aria-labelledby="more-heading">
+    <h2 id="more-heading">{words.moreHeading}</h2>
+    <ul class="links">
+      {words.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}
+    </ul>
+  </section>
+</div>

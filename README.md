@@ -16,6 +16,7 @@ English lives at the root, Spanish under `/es/`, with the same path after the pr
 | `/centrex/`, `/es/centrex/` | Centrex landing page |
 | `/centrex/mcp-server/`, `/es/centrex/mcp-server/` | MCP server for Genesys Cloud |
 | `/centrex/safe-writes/`, `/es/centrex/safe-writes/` | Safe writes: plan, approve, apply |
+| `/centrex/compare/`, `/es/centrex/compare/` | Genesys Cloud MCP servers compared (facts about other products come from their public pages; read them again when editing) |
 | `/centrex/claude/`, `/es/centrex/claude/` | Use Claude with Genesys Cloud (guide) |
 | `/centrex/github-copilot/`, `/es/centrex/github-copilot/` | Use GitHub Copilot with Genesys Cloud (guide) |
 | `/centrex/docs/`, `/es/centrex/docs/` | Centrex documentation (one page per file of the public docs repository) |

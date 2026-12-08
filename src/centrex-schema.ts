@@ -9,7 +9,7 @@ import { type Lang, localized } from "./i18n.ts";
 type Faq = [question: string, answer: string][];
 
 /** A Centrex page built around one search query that also answers questions. */
-export type FaqPageSlug = "mcp-server" | "claude" | "github-copilot";
+export type FaqPageSlug = "mcp-server" | "claude" | "github-copilot" | "compare";
 
 /** The questions the landing page answers, each with its answer. The page shows them and the JSON-LD repeats them. */
 export const centrexFaq: Record<Lang, Faq> = {
@@ -77,6 +77,36 @@ export const centrexFaq: Record<Lang, Faq> = {
 
 /** The questions each search page answers. The page shows them and its JSON-LD repeats them. */
 export const centrexPageFaq: Record<FaqPageSlug, Record<Lang, Faq>> = {
+  compare: {
+    en: [
+      [
+        "Which MCP servers exist for Genesys Cloud?",
+        "In December 2026 there are at least five: Centrex, the Genesys Cloud MCP Server by MakingChatbots, genesys-mcp by Ryan Shatzkamer, and the hosted connectors of Elaichi and Nexatron. Two run on your own machine, one on your own Cloudflare account, and two are hosted services.",
+      ],
+      [
+        "Which Genesys Cloud MCP server works with ChatGPT?",
+        "genesys-mcp, Elaichi and Nexatron say they work with ChatGPT: the three are reached over HTTP. Centrex does not work with ChatGPT; it runs on your own machine and speaks stdio only.",
+      ],
+      [
+        "Which Genesys Cloud MCP server can change an org?",
+        "Centrex, genesys-mcp and Elaichi have tools that write. Nexatron says it only reads, and the ten tools MakingChatbots lists all read. In Centrex every write, a delete included, is a plan you see and approve before it runs.",
+      ],
+    ],
+    es: [
+      [
+        "¿Qué servidores MCP existen para Genesys Cloud?",
+        "En diciembre de 2026 hay al menos cinco: Centrex, el Genesys Cloud MCP Server de MakingChatbots, genesys-mcp de Ryan Shatzkamer y los conectores alojados de Elaichi y Nexatron. Dos corren en tu propio equipo, uno en tu propia cuenta de Cloudflare y dos son servicios alojados.",
+      ],
+      [
+        "¿Qué servidor MCP para Genesys Cloud funciona con ChatGPT?",
+        "genesys-mcp, Elaichi y Nexatron dicen que funcionan con ChatGPT: a los tres se llega por HTTP. Centrex no funciona con ChatGPT; corre en tu propio equipo y solo habla stdio.",
+      ],
+      [
+        "¿Qué servidor MCP para Genesys Cloud puede cambiar una org?",
+        "Centrex, genesys-mcp y Elaichi tienen herramientas que escriben. Nexatron dice que solo lee, y las diez herramientas que lista MakingChatbots leen. En Centrex cada escritura, incluido un borrado, es un plan que ves y apruebas antes de que se ejecute.",
+      ],
+    ],
+  },
   "mcp-server": {
     en: [
       [

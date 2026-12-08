@@ -15,6 +15,10 @@
     "updated": "2026-12-08",
     "fingerprint": "c45be81551e7c2eb"
   },
+  "/centrex/compare/": {
+    "updated": "2026-12-08",
+    "fingerprint": "f7341827d8d79279"
+  },
   "/centrex/docs/": {
     "updated": "2026-12-06",
     "fingerprint": "1370e46e145c9f7a"
@@ -61,7 +65,7 @@
   },
   "/centrex/mcp-server/": {
     "updated": "2026-12-08",
-    "fingerprint": "cad019b554426cc0"
+    "fingerprint": "3cdcd5f41c73e8c4"
   },
   "/centrex/safe-writes/": {
     "updated": "2026-12-06",
@@ -82,6 +86,10 @@
   "/es/centrex/claude/": {
     "updated": "2026-12-08",
     "fingerprint": "a0e59bb4d41799b5"
+  },
+  "/es/centrex/compare/": {
+    "updated": "2026-12-08",
+    "fingerprint": "f3c74bbaec8da806"
   },
   "/es/centrex/docs/": {
     "updated": "2026-12-06",
@@ -129,7 +137,7 @@
   },
   "/es/centrex/mcp-server/": {
     "updated": "2026-12-08",
-    "fingerprint": "295cdc4ebe8c6efb"
+    "fingerprint": "95e21ae03926b97e"
   },
   "/es/centrex/safe-writes/": {
     "updated": "2026-12-06",

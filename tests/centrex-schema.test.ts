@@ -182,6 +182,18 @@ describe("the safe writes page", () => {
   });
 });
 
+describe("the comparison page", () => {
+  it("is an article with the questions it answers, in both languages", () => {
+    const data = centrexPageStructuredData("compare", "es");
+    expect(typed(data, "TechArticle")).toMatchObject({
+      url: "https://goateddev.com/es/centrex/compare/",
+      datePublished: "2026-12-08",
+      dateModified: "2026-12-08",
+    });
+    expect(types(data)).toContain("FAQPage");
+  });
+});
+
 describe("docStructuredData", () => {
   const page = { title: "Writing safely", description: "What plan shows and what apply checks." };
 

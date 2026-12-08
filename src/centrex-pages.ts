@@ -80,6 +80,20 @@ export const centrexPages = {
         "Usa GitHub Copilot con Genesys Cloud en VS Code: instala Centrex, añádelo como servidor MCP, lee tu org desde Copilot Chat y aprueba cada escritura.",
     },
   },
+  compare: {
+    en: {
+      query: "Genesys Cloud MCP servers compared",
+      title: "Genesys Cloud MCP servers compared: which one fits you | Centrex",
+      description:
+        "Genesys Cloud MCP servers compared from their public pages: what each covers, whether it writes, where it runs, which AI clients it works with, and its price.",
+    },
+    es: {
+      query: "servidores MCP para Genesys Cloud",
+      title: "Servidores MCP para Genesys Cloud: comparativa para IA | Centrex",
+      description:
+        "Comparativa de servidores MCP para Genesys Cloud según sus páginas públicas: qué cubre cada uno, si escribe, dónde corre, con qué IA funciona y su precio.",
+    },
+  },
 } satisfies Record<string, Record<Lang, SearchFacts>>;
 
 /** The day each search page first went out and the day it last changed what it says. Set `updated` again with
@@ -89,6 +103,7 @@ export const centrexPageDates = {
   "safe-writes": { published: "2026-12-05", updated: "2026-12-06" },
   claude: { published: "2026-12-06", updated: "2026-12-08" },
   "github-copilot": { published: "2026-12-06", updated: "2026-12-08" },
+  compare: { published: "2026-12-08", updated: "2026-12-08" },
 } satisfies Record<keyof typeof centrexPages, { published: string; updated: string }>;
 
 /** The address of a Centrex page in a language: `centrexPagePath("safe-writes", "es")` is `/es/centrex/safe-writes/`. */

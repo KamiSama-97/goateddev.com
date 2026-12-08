@@ -17,8 +17,13 @@ describe("centrexLanding", () => {
 });
 
 describe("centrexPages", () => {
-  it("has the MCP server, safe writes, Claude and GitHub Copilot pages", () => {
-    expect(Object.keys(centrexPages).sort()).toEqual(["claude", "github-copilot", "mcp-server", "safe-writes"]);
+  it("has the MCP server, safe writes, Claude, GitHub Copilot and comparison pages", () => {
+    expect(Object.keys(centrexPages).sort()).toEqual(["claude", "compare", "github-copilot", "mcp-server", "safe-writes"]);
+  });
+
+  it("targets the comparison query with the comparison page", () => {
+    expect(centrexPages.compare.en.query).toBe("Genesys Cloud MCP servers compared");
+    expect(centrexPages.compare.es.query).toBe("servidores MCP para Genesys Cloud");
   });
 
   it("targets the client queries with the guides", () => {
