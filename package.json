@@ -7,9 +7,10 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/check-site.ts dist",
+    "build": "astro build && node scripts/check-site.ts dist content-dates.json",
     "preview": "astro preview",
-    "check:site": "node scripts/check-site.ts dist",
+    "check:site": "node scripts/check-site.ts dist content-dates.json",
+    "dates": "astro build && node scripts/record-dates.ts dist content-dates.json",
     "typecheck": "astro sync && tsc --noEmit",
     "test": "vitest run"
   },

@@ -383,8 +383,12 @@ export function docStructuredData(slug: string, lang: Lang, page: { title: strin
   );
 }
 
-/** The JSON-LD of an article of the blog, published and last changed on its day. */
-export function postStructuredData(slug: string, lang: Lang, post: { title: string; description: string; date: Date }) {
+/** The JSON-LD of an article of the blog, published on its day and last changed then or on its `updated` day. */
+export function postStructuredData(
+  slug: string,
+  lang: Lang,
+  post: { title: string; description: string; date: Date; updated?: Date },
+) {
   return graph(
     ...publisherNodes(lang),
     ...articleNodes({
@@ -394,13 +398,13 @@ export function postStructuredData(slug: string, lang: Lang, post: { title: stri
       headline: post.title,
       description: post.description,
       published: day(post.date),
-      updated: day(post.date),
+      updated: day(post.updated ?? post.date),
       trail: [landingCrumb(lang), ["Blog", blogPath("index", lang)]],
     }),
   );
 }
 
-/** The JSON-LD of the list of articles: a blog, dated by its first and its newest article. */
+/** The JSON-LD of the list of articles: a blog, dated by the first and the last day among its articles. */
 export function blogIndexStructuredData(lang: Lang, blog: { title: string; description: string; dates: Date[] }) {
   const days = blog.dates.map(day).sort();
   const dated = days.length > 0 ? { datePublished: days[0], dateModified: days[days.length - 1] } : {};

@@ -40,7 +40,7 @@ const words = {
 <Base
   title={words.title}
   description={words.description}
-  structuredData={blogIndexStructuredData(lang, { ...words, dates: posts.map((post) => post.data.date) })}
+  structuredData={blogIndexStructuredData(lang, { ...words, dates: posts.flatMap(({ data }) => [data.date, data.updated ?? data.date]) })}
 >
   <div class="wrap article">
     <section class="hero">

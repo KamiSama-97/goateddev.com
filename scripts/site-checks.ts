@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { site } from "../src/config.ts";
 import { counterpartOf, isCentrexPage, langOf } from "../src/i18n.ts";
 
-type Page = { url: string; html: string };
+export type Page = { url: string; html: string };
 
 function listFiles(folder: string): string[] {
   const root = resolve(folder);
@@ -18,7 +18,7 @@ function pageUrl(file: string): string {
   return file.endsWith("/index.html") ? file.slice(0, -"index.html".length) : file;
 }
 
-function readPages(root: string): Page[] {
+export function readPages(root: string): Page[] {
   return listFiles(root)
     .filter((file) => file.endsWith(".html"))
     .sort()

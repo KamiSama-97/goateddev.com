@@ -27,7 +27,7 @@ const words = {
   en: { suffix: "Centrex blog", more: "Keep reading", all: "All articles" },
   es: { suffix: "Blog de Centrex", more: "Sigue leyendo", all: "Todos los artículos" },
 }[lang];
-const { title, headTitle, description, date } = post.data;
+const { title, headTitle, description, date, updated = date } = post.data;
 ---
 
 <Base
@@ -41,7 +41,7 @@ const { title, headTitle, description, date } = post.data;
         <p class="kicker">{words.suffix}</p>
         <h1>{title}</h1>
         <p class="lead">{description}</p>
-        <Byline lang={lang} published={blogDate(date, "iso")} updated={blogDate(date, "iso")} />
+        <Byline lang={lang} published={blogDate(date, "iso")} updated={blogDate(updated, "iso")} />
       </header>
       <div class="body">
         <Content />

@@ -1,0 +1,138 @@
+{
+  "/centrex/": {
+    "updated": "2026-12-08",
+    "fingerprint": "5c1eb5ae8093debf"
+  },
+  "/centrex/blog/": {
+    "updated": "2026-12-06",
+    "fingerprint": "5075594929e03cd1"
+  },
+  "/centrex/blog/create-queue-with-claude/": {
+    "updated": "2026-12-06",
+    "fingerprint": "340e4eeb9c41115c"
+  },
+  "/centrex/claude/": {
+    "updated": "2026-12-08",
+    "fingerprint": "c45be81551e7c2eb"
+  },
+  "/centrex/docs/": {
+    "updated": "2026-12-06",
+    "fingerprint": "1370e46e145c9f7a"
+  },
+  "/centrex/docs/changelog/": {
+    "updated": "2026-12-06",
+    "fingerprint": "0bd301059aec5ae1"
+  },
+  "/centrex/docs/claude-code/": {
+    "updated": "2026-12-06",
+    "fingerprint": "de36cc63cd6ad10b"
+  },
+  "/centrex/docs/devin/": {
+    "updated": "2026-12-06",
+    "fingerprint": "5f8330c6afeae07c"
+  },
+  "/centrex/docs/expert-method/": {
+    "updated": "2026-12-06",
+    "fingerprint": "93ad54f6183da8e4"
+  },
+  "/centrex/docs/github-copilot/": {
+    "updated": "2026-12-06",
+    "fingerprint": "93d1ac677c7f79b6"
+  },
+  "/centrex/docs/license/": {
+    "updated": "2026-12-06",
+    "fingerprint": "b6e6ab120656e93f"
+  },
+  "/centrex/docs/reference/": {
+    "updated": "2026-12-06",
+    "fingerprint": "8775bab95f45b7bd"
+  },
+  "/centrex/docs/security/": {
+    "updated": "2026-12-06",
+    "fingerprint": "b350c3705d123b26"
+  },
+  "/centrex/docs/writing-safely/": {
+    "updated": "2026-12-06",
+    "fingerprint": "745b79aaa82de14d"
+  },
+  "/centrex/github-copilot/": {
+    "updated": "2026-12-08",
+    "fingerprint": "169ae89e3a10d23a"
+  },
+  "/centrex/mcp-server/": {
+    "updated": "2026-12-08",
+    "fingerprint": "cad019b554426cc0"
+  },
+  "/centrex/safe-writes/": {
+    "updated": "2026-12-06",
+    "fingerprint": "79c942eba38f27e5"
+  },
+  "/es/centrex/": {
+    "updated": "2026-12-08",
+    "fingerprint": "1c6c5180e48d37fb"
+  },
+  "/es/centrex/blog/": {
+    "updated": "2026-12-06",
+    "fingerprint": "9aecf76e586e6207"
+  },
+  "/es/centrex/blog/create-queue-with-claude/": {
+    "updated": "2026-12-06",
+    "fingerprint": "ddfff42ab5ca08d3"
+  },
+  "/es/centrex/claude/": {
+    "updated": "2026-12-08",
+    "fingerprint": "a0e59bb4d41799b5"
+  },
+  "/es/centrex/docs/": {
+    "updated": "2026-12-06",
+    "fingerprint": "0b03cded523d06ce"
+  },
+  "/es/centrex/docs/changelog/": {
+    "updated": "2026-12-06",
+    "fingerprint": "de690935f8fd9c9e"
+  },
+  "/es/centrex/docs/claude-code/": {
+    "updated": "2026-12-06",
+    "fingerprint": "55b71e354d6e2dfd"
+  },
+  "/es/centrex/docs/devin/": {
+    "updated": "2026-12-06",
+    "fingerprint": "a60566e8444b96f4"
+  },
+  "/es/centrex/docs/expert-method/": {
+    "updated": "2026-12-06",
+    "fingerprint": "873e069e41c4a37a"
+  },
+  "/es/centrex/docs/github-copilot/": {
+    "updated": "2026-12-06",
+    "fingerprint": "2d1b89f29648449e"
+  },
+  "/es/centrex/docs/license/": {
+    "updated": "2026-12-06",
+    "fingerprint": "db842ae06d341571"
+  },
+  "/es/centrex/docs/reference/": {
+    "updated": "2026-12-06",
+    "fingerprint": "8c473cb8e105b385"
+  },
+  "/es/centrex/docs/security/": {
+    "updated": "2026-12-06",
+    "fingerprint": "ae5ba1143d752fcb"
+  },
+  "/es/centrex/docs/writing-safely/": {
+    "updated": "2026-12-06",
+    "fingerprint": "1c58628606e089b9"
+  },
+  "/es/centrex/github-copilot/": {
+    "updated": "2026-12-08",
+    "fingerprint": "84d1f01e1cc9ba1a"
+  },
+  "/es/centrex/mcp-server/": {
+    "updated": "2026-12-08",
+    "fingerprint": "295cdc4ebe8c6efb"
+  },
+  "/es/centrex/safe-writes/": {
+    "updated": "2026-12-06",
+    "fingerprint": "9a965b15b5c9d1ee"
+  }
+}

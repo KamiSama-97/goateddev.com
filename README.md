@@ -34,6 +34,7 @@ npm run dev        # local server with live reload
 npm test           # tests of the build checks
 npm run typecheck
 npm run build      # builds dist/ and runs the build checks
+npm run dates      # records the dates of the pages after a change of content
 ```
 
 ## Documentation pages
@@ -62,9 +63,29 @@ check each fact against the Centrex documentation.
 - a broken internal link (a page or file of this site that does not exist, or an `#anchor` the page does not
   have);
 - structured data (a JSON-LD block) that is not valid JSON;
-- a Centrex page in one language without its counterpart in the other.
+- a Centrex page in one language without its counterpart in the other;
+- a page whose text changed while its date stayed the same (see [Dates of the pages](#dates-of-the-pages)).
 
-The checks are in [scripts/site-checks.ts](scripts/site-checks.ts).
+The checks are in [scripts/site-checks.ts](scripts/site-checks.ts) and
+[scripts/content-dates.ts](scripts/content-dates.ts).
+
+## Dates of the pages
+
+Most pages show the day they last changed and state it in their structured data. Nobody has to remember to
+change it: [content-dates.json](content-dates.json) records, for every dated page, its date and a fingerprint of
+the text a visitor reads, and `npm run build` fails when the text of a page no longer matches its fingerprint
+while its date is the same. A change of look, of markup or of a menu does not count.
+
+When the build says the content of a page changed:
+
+1. Set the day it changed. The message says where: `centrex.landingUpdated` or `centrex.docsDates` in
+   [src/config.ts](src/config.ts), `centrexPageDates` in [src/centrex-pages.ts](src/centrex-pages.ts), or
+   `updated` in the front matter of an article.
+2. Run `npm run dates`. It builds the site and records the new dates and fingerprints; it refuses a page whose
+   text changed and whose date did not.
+3. Commit `content-dates.json` with the change.
+
+A new page with a date needs only step 2 and 3.
 
 ## Change common facts
 

@@ -227,6 +227,13 @@ describe("postStructuredData", () => {
       dateModified: "2026-12-06",
       author: { "@type": "Person", name: "Alexis Bermúdez" },
     });
+    const edited = postStructuredData("a-post", "en", {
+      title: "A post",
+      description: "An article that changed later.",
+      date: new Date("2026-12-06T00:00:00Z"),
+      updated: new Date("2026-12-20T00:00:00Z"),
+    });
+    expect(typed(edited, "BlogPosting")).toMatchObject({ datePublished: "2026-12-06", dateModified: "2026-12-20" });
     const crumbs = typed(data, "BreadcrumbList").itemListElement as Node[];
     expect(crumbs).toHaveLength(3);
     expect(crumbs[1]?.item).toBe("https://goateddev.com/centrex/blog/");

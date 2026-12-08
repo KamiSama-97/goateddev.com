@@ -28,6 +28,8 @@ const blog = defineCollection({
     description: z.string().max(160),
     /** The day it was published; articles are listed newest first. */
     date: z.coerce.date(),
+    /** The day its content last changed, when that is after the day it was published. */
+    updated: z.coerce.date().optional(),
     /** The <title> when it should say more than the heading. */
     headTitle: z.string().max(70).optional(),
   }),
