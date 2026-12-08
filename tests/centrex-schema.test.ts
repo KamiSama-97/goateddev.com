@@ -70,12 +70,21 @@ describe("centrexStructuredData", () => {
     const first = { en: "What is Centrex?", es: "¿Qué es Centrex?" };
     for (const lang of ["en", "es"] as const) {
       const questions = node(lang, "FAQPage").mainEntity as Node[];
-      expect(questions).toHaveLength(6);
+      expect(questions).toHaveLength(7);
       expect(questions[0]?.name).toBe(first[lang]);
       for (const question of questions) {
         expect(question.name).toMatch(/\?$/);
         expect(question["@type"]).toBe("Question");
         expect(question.acceptedAnswer).toMatchObject({ "@type": "Answer", text: expect.stringMatching(/.{20,}/) });
+      }
+    }
+  });
+
+  it("says that Centrex does not work with ChatGPT, on the landing page and the MCP server page", () => {
+    for (const faq of [centrexFaq, centrexPageFaq["mcp-server"]]) {
+      for (const lang of ["en", "es"] as const) {
+        const [, answer] = faq[lang].find(([question]) => question.includes("ChatGPT")) ?? [];
+        expect(answer).toMatch(/^No\./);
       }
     }
   });

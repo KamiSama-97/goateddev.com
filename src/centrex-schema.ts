@@ -23,6 +23,10 @@ export const centrexFaq: Record<Lang, Faq> = {
       "Claude Code is supported. GitHub Copilot in VS Code and Devin are in testing. Centrex speaks stdio only, so clients that connect only to remote MCP servers over HTTP cannot use it.",
     ],
     [
+      "Does Centrex work with ChatGPT?",
+      "No. ChatGPT is not among the clients Centrex works with today. Centrex's MCP server runs on your own machine and speaks stdio only. Claude Code is supported; GitHub Copilot in VS Code and Devin are in testing.",
+    ],
+    [
       "Can an AI assistant change my org without my approval?",
       "Not unless you allow it. Reads run directly, but every write is first a plan that shows what would change and writes nothing. Only apply writes, and your assistant asks you before it runs apply, as long as you keep apply out of its allow-list. With CENTREX_READ_ONLY=1 every write is refused.",
     ],
@@ -47,6 +51,10 @@ export const centrexFaq: Record<Lang, Faq> = {
     [
       "¿Qué asistentes de IA funcionan con Centrex?",
       "Claude Code es compatible. GitHub Copilot en VS Code y Devin están en pruebas. Centrex solo habla stdio, así que los clientes que solo se conectan a servidores MCP remotos por HTTP no pueden usarlo.",
+    ],
+    [
+      "¿Centrex funciona con ChatGPT?",
+      "No. ChatGPT no está entre los clientes con los que Centrex funciona hoy. El servidor MCP de Centrex corre en tu propio equipo y solo habla stdio. Claude Code es compatible; GitHub Copilot en VS Code y Devin están en pruebas.",
     ],
     [
       "¿Puede un asistente de IA cambiar mi org sin mi aprobación?",
@@ -84,6 +92,10 @@ export const centrexPageFaq: Record<FaqPageSlug, Record<Lang, Faq>> = {
         "The whole Platform API. The catalog behind the six actions has 3,301 operations, plus recipes for tasks that take several steps.",
       ],
       [
+        "Does Centrex work with ChatGPT?",
+        "No. ChatGPT is not among the clients Centrex works with today. Centrex's MCP server runs on your own machine and speaks stdio only. Claude Code is supported; GitHub Copilot in VS Code and Devin are in testing.",
+      ],
+      [
         "Does Centrex work with Microsoft 365 Copilot or Copilot Studio?",
         "No. Those clients connect only to remote MCP servers over HTTP, and Centrex's MCP server speaks stdio only.",
       ],
@@ -104,6 +116,10 @@ export const centrexPageFaq: Record<FaqPageSlug, Record<Lang, Faq>> = {
       [
         "¿Cuánto de la API de Genesys Cloud cubre Centrex?",
         "Toda la Platform API. El catálogo que hay detrás de las seis acciones tiene 3.301 operaciones, más recetas para tareas de varios pasos.",
+      ],
+      [
+        "¿Centrex funciona con ChatGPT?",
+        "No. ChatGPT no está entre los clientes con los que Centrex funciona hoy. El servidor MCP de Centrex corre en tu propio equipo y solo habla stdio. Claude Code es compatible; GitHub Copilot en VS Code y Devin están en pruebas.",
       ],
       [
         "¿Centrex funciona con Microsoft 365 Copilot o Copilot Studio?",
