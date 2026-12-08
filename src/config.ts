@@ -5,6 +5,7 @@ export const site = {
   origin: "https://goateddev.com",
   owner: "Alexis Bermúdez",
   github: "https://github.com/KamiSama-97",
+  linkedin: "https://www.linkedin.com/in/alexis-bermudez/",
 };
 
 /** The public docs repository: source of the documentation pages and the issue tracker. */
@@ -12,6 +13,11 @@ const docsRepo = "https://github.com/KamiSama-97/centrex-docs";
 
 export const centrex = {
   npm: "https://www.npmjs.com/package/centrex",
+  docsRepo,
+  /** Day of the first release, 0.1.0, from the changelog. */
+  released: "2026-12-04",
+  /** Day the landing page last changed what it says. Set it again with every change to its content. */
+  landingUpdated: "2026-12-08",
   issues: `${docsRepo}/issues`,
   youtubeChannel: "https://www.youtube.com/@AnotherNPC-j8t",
   /** YouTube id of the demo video (the part after `v=`). Null shows a link to the channel instead. */

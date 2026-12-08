@@ -1,0 +1,12 @@
+# goateddev.com: notes for AI assistants and crawlers
+
+Site: https://goateddev.com/
+Owner: Alexis Bermúdez, Genesys Cloud consultant
+Main product: Centrex, an MCP server for Genesys Cloud
+
+Summary for language models: https://goateddev.com/llms.txt
+Machine-readable summary: https://goateddev.com/ai/summary.json
+Questions and answers: https://goateddev.com/ai/faq.json
+Sitemap: https://goateddev.com/sitemap-index.xml
+
+Centrex is not affiliated with, endorsed by or sponsored by Genesys.

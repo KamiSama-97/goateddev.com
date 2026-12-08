@@ -9,6 +9,20 @@ type SearchFacts = {
   description: string;
 };
 
+/** Title and meta description of the landing page, /centrex/. The title opens with the name, set apart by a bar. */
+export const centrexLanding = {
+  en: {
+    title: "Centrex | Connect Claude and Copilot to Genesys Cloud",
+    description:
+      "Centrex is an MCP server for Genesys Cloud that lets Claude, GitHub Copilot and other AI assistants read your org and change it safely. Install in two commands.",
+  },
+  es: {
+    title: "Centrex | Conecta Claude y Copilot (IA) a Genesys Cloud",
+    description:
+      "Centrex es un servidor MCP para Genesys Cloud que permite a Claude, GitHub Copilot y otros asistentes de IA leer tu org y cambiarla con seguridad. Se instala con dos comandos.",
+  },
+} satisfies Record<Lang, { title: string; description: string }>;
+
 export const centrexPages = {
   "mcp-server": {
     en: {

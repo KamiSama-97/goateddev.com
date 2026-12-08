@@ -14,9 +14,13 @@ interface Props {
   description: string;
   /** The 404 page: one page for both languages, kept out of search results. */
   notFound?: boolean;
+  /** JSON-LD that tells search and answer engines what the page is about. */
+  structuredData?: object;
 }
 
-const { title, description, notFound = false } = Astro.props;
+const { title, description, notFound = false, structuredData } = Astro.props;
+// "<" is written as an escape so no text inside the data can close the script element.
+const structuredDataJson = structuredData && JSON.stringify(structuredData).replaceAll("<", "\\u003c");
 const path = Astro.url.pathname;
 const lang: Lang = langOf(path);
 const other: Lang = lang === "en" ? "es" : "en";
@@ -98,6 +102,7 @@ const words = {
     }
     <link rel="icon" href={onCentrex ? "/centrex-icon.svg" : "/favicon.svg"} type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {structuredDataJson && <script type="application/ld+json" set:html={structuredDataJson} />}
     <!-- Marks that scripts run, so content waiting to be revealed is hidden only when it can be shown again. -->
     <script is:inline>
       document.documentElement.classList.add("js");

@@ -2,7 +2,8 @@
 // ABOUTME: Centrex landing page body, in English or Spanish: a full-screen hero, the six actions lit by a
 // ABOUTME: terminal of example conversations, why writes are safe, install, the demo video, where to read more.
 import { centrexPagePath } from "../centrex-pages.ts";
-import { centrex, centrexCommands } from "../config.ts";
+import { centrexFaq } from "../centrex-schema.ts";
+import { centrex, centrexCommands, site } from "../config.ts";
 import { docsLinks } from "../docs-links.ts";
 import type { Lang } from "../i18n.ts";
 import CentrexMark from "./CentrexMark.astro";
@@ -20,10 +21,16 @@ const safeWrites = centrexPagePath("safe-writes", lang);
 const claudeGuide = centrexPagePath("claude", lang);
 const copilotGuide = centrexPagePath("github-copilot", lang);
 const { install, connect } = centrexCommands;
+const faq = centrexFaq[lang];
+/** A day such as "2026-12-04" written out in the language of the page: "4 December 2026". */
+const longDate = (day: string) =>
+  new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "es-ES", { dateStyle: "long", timeZone: "UTC" }).format(
+    new Date(day),
+  );
 
 const words = {
   en: {
-    kicker: "MCP server for Genesys Cloud™",
+    kicker: "Centrex is an MCP server for Genesys Cloud™",
     heading: "Let Claude and GitHub Copilot work on your Genesys Cloud org, safely.",
     lead: "Centrex is an MCP server for Genesys Cloud that lets Claude, GitHub Copilot and other AI assistants read your org and change it safely: every write is a plan you approve first.",
     installHeading: "Install in two commands",
@@ -54,6 +61,10 @@ const words = {
     safeMore: "How safe writes work: plan, approve, apply",
     askCard: "Allow centrex apply?",
     yesKey: "y",
+    faqHeading: "Questions and answers",
+    by: "By",
+    released: "First released",
+    updated: "Updated",
     moreHeading: "Read more",
     links: [
       ["Genesys Cloud MCP server: what Centrex covers and which clients work", mcpServer],
@@ -68,7 +79,7 @@ const words = {
     licence: "Free to install and use. Proprietary licence; the source code is not public.",
   },
   es: {
-    kicker: "Servidor MCP para Genesys Cloud™",
+    kicker: "Centrex es un servidor MCP para Genesys Cloud™",
     heading: "Deja que Claude y GitHub Copilot trabajen en tu org de Genesys Cloud, con seguridad.",
     lead: "Centrex es un servidor MCP para Genesys Cloud que permite a Claude, GitHub Copilot y otros asistentes de IA leer tu org y cambiarla con seguridad: cada escritura es un plan que apruebas antes.",
     installHeading: "Instálalo con dos comandos",
@@ -99,6 +110,10 @@ const words = {
     safeMore: "Cómo funcionan las escrituras seguras: plan, aprobación y apply",
     askCard: "¿Permitir centrex apply?",
     yesKey: "s",
+    faqHeading: "Preguntas y respuestas",
+    by: "Por",
+    released: "Primera versión",
+    updated: "Actualizado",
     moreHeading: "Más información",
     links: [
       ["Servidor MCP para Genesys Cloud: qué cubre Centrex y qué clientes funcionan", mcpServer],
@@ -233,6 +248,20 @@ const headWords = headMain.split(" ");
     <div class="reveal"><DemoVideo lang={lang} /></div>
   </section>
 
+  <section id="faq" aria-labelledby="faq-heading">
+    <h2 id="faq-heading" class="reveal">{words.faqHeading}</h2>
+    <dl class="faq">
+      {
+        faq.map(([question, answer]) => (
+          <div class="reveal">
+            <dt>{question}</dt>
+            <dd>{answer}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
   <section aria-labelledby="more-heading">
     <h2 id="more-heading" class="reveal">{words.moreHeading}</h2>
     <ul class="links">
@@ -245,6 +274,13 @@ const headWords = headMain.split(" ");
       }
     </ul>
     <p class="note">{words.licence}</p>
+    <p class="note byline">
+      {words.by} <a class="author" rel="author" href={site.linkedin}>{site.owner}</a>
+      <span aria-hidden="true">·</span>
+      {words.released} <time datetime={centrex.released}>{longDate(centrex.released)}</time>
+      <span aria-hidden="true">·</span>
+      {words.updated} <time datetime={centrex.landingUpdated}>{longDate(centrex.landingUpdated)}</time>
+    </p>
   </section>
 </div>
 
@@ -1018,6 +1054,35 @@ const headWords = headMain.split(" ");
     color: var(--muted);
     font-size: 0.875rem;
     margin: 0;
+  }
+  .byline {
+    margin-top: 0.75rem;
+  }
+  .byline a {
+    color: inherit;
+  }
+  .byline span {
+    margin: 0 0.5em;
+  }
+  /* Questions and answers: one ruled row each, the question in the serif of the links below. */
+  .faq {
+    max-width: 760px;
+    margin: 0 auto;
+    border-top: 1px solid var(--line);
+  }
+  .faq > div {
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .faq dt {
+    font: 400 1.3rem/1.25 var(--serif);
+    color: var(--strong);
+    margin: 0 0 0.75rem;
+  }
+  .faq dd {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
   }
   @media (max-width: 900px) {
     section {

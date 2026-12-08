@@ -1,9 +1,20 @@
 // ABOUTME: Tests for the search facts of the Centrex pages: each title and meta description carries the
 // ABOUTME: query the page targets, in both languages, within the lengths search engines show.
 import { describe, expect, it } from "vitest";
-import { centrexPages } from "../src/centrex-pages.ts";
+import { centrexLanding, centrexPages } from "../src/centrex-pages.ts";
 
 const languages = ["en", "es"] as const;
+
+describe("centrexLanding", () => {
+  it("opens the title with the name Centrex, set apart so it reads as the brand", () => {
+    expect(centrexLanding.en.title).toMatch(/^Centrex \| /);
+    expect(centrexLanding.es.title).toMatch(/^Centrex \| /);
+  });
+
+  it("keeps the title within what search results show", () => {
+    for (const lang of languages) expect(centrexLanding[lang].title.length).toBeLessThanOrEqual(70);
+  });
+});
 
 describe("centrexPages", () => {
   it("has the MCP server, safe writes, Claude and GitHub Copilot pages", () => {

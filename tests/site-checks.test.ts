@@ -48,6 +48,17 @@ describe("checkSite", () => {
     expect(checkSite(builtSite(goodSite))).toEqual([]);
   });
 
+  it("reports structured data that is not valid JSON", () => {
+    const broken = '<script type="application/ld+json">{"@type": "Organization",}</script>';
+    const fine = '<script type="application/ld+json">{"@type": "Organization"}</script>';
+    const root = builtSite({
+      ...goodSite,
+      "about/index.html": page("About", "About", broken),
+      "contact/index.html": page("Contact", "Contact", fine),
+    });
+    expect(checkSite(root)).toEqual(["/about/: structured data (JSON-LD) is not valid JSON"]);
+  });
+
   it("reports a page without a title", () => {
     const root = builtSite({ ...goodSite, "about/index.html": page(null, "About") });
     expect(checkSite(root)).toEqual(["/about/: missing <title>"]);

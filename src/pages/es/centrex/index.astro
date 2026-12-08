@@ -1,13 +1,14 @@
 ---
 // ABOUTME: Centrex landing page in Spanish, at /es/centrex/.
 // ABOUTME: Body in components/CentrexLanding.astro, shared with the English page.
+import { centrexLanding } from "../../../centrex-pages.ts";
+import { centrexStructuredData } from "../../../centrex-schema.ts";
 import CentrexLanding from "../../../components/CentrexLanding.astro";
 import Base from "../../../layouts/Base.astro";
+
+const { title, description } = centrexLanding.es;
 ---
 
-<Base
-  title="Centrex: conecta Claude y Copilot (IA) a Genesys Cloud"
-  description="Centrex es un servidor MCP para Genesys Cloud que permite a Claude, GitHub Copilot y otros asistentes de IA leer tu org y cambiarla con seguridad. Se instala con dos comandos."
->
+<Base title={title} description={description} structuredData={centrexStructuredData("es")}>
   <CentrexLanding lang="es" />
 </Base>

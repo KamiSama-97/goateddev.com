@@ -1,5 +1,5 @@
-// ABOUTME: Checks on the built site: every page has its own title and a meta description, no internal
-// ABOUTME: link is broken, and every Centrex page exists in both English and Spanish.
+// ABOUTME: Checks on the built site: every page has its own title and a meta description, no internal link is
+// ABOUTME: broken, its structured data is valid JSON, and every Centrex page exists in English and Spanish.
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { site } from "../src/config.ts";
@@ -49,6 +49,19 @@ function linksOf(html: string): string[] {
   return tagsNamed(html, "(?:a|link|img|script|iframe|source)")
     .map((tag) => tag.get("href") ?? tag.get("src"))
     .filter((link): link is string => link !== undefined);
+}
+
+/** Whether every JSON-LD block of the page parses; search engines drop a block that does not. */
+function structuredDataParses(html: string): boolean {
+  const blocks = html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
+  for (const block of blocks) {
+    try {
+      JSON.parse(block[1] ?? "");
+    } catch {
+      return false;
+    }
+  }
+  return true;
 }
 
 function fileOf(url: string): string {
@@ -106,6 +119,7 @@ export function checkSite(root: string): string[] {
       problems.push(`${page.url}: title also used by ${others.join(", ")}`);
     }
     if (descriptionOf(page.html) === "") problems.push(`${page.url}: missing meta description`);
+    if (!structuredDataParses(page.html)) problems.push(`${page.url}: structured data (JSON-LD) is not valid JSON`);
     for (const link of linksOf(page.html)) {
       if (!resolves(link, page, files, ids)) {
         problems.push(`${page.url}: broken internal link ${link}`);

@@ -32,6 +32,8 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: dist
+          # dist/.well-known/ai.txt sits in a folder that starts with a dot, which the action leaves out by default.
+          include-hidden-files: true
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

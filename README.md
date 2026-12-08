@@ -61,6 +61,7 @@ check each fact against the Centrex documentation.
 - a page without a `<title>` or a meta description, or two pages with the same title;
 - a broken internal link (a page or file of this site that does not exist, or an `#anchor` the page does not
   have);
+- structured data (a JSON-LD block) that is not valid JSON;
 - a Centrex page in one language without its counterpart in the other.
 
 The checks are in [scripts/site-checks.ts](scripts/site-checks.ts).
@@ -72,6 +73,13 @@ meta description and target search query of each Centrex page built around a que
 [src/centrex-pages.ts](src/centrex-pages.ts); `npm test` checks that the title and description contain the query
 and fit in a search result. Set `demoVideoId` to the YouTube
 id of the demo video to embed it on both landing pages.
+
+The Centrex landing page tells search and answer engines what Centrex is with structured data (JSON-LD), built
+in [src/centrex-schema.ts](src/centrex-schema.ts) together with the questions and answers the page shows. Its
+title and meta description are `centrexLanding` in [src/centrex-pages.ts](src/centrex-pages.ts). When the
+content of the landing page changes, set `centrex.landingUpdated` in [src/config.ts](src/config.ts) to that
+day: the page shows the date and the structured data carries it. `/ai/summary.json` and `/ai/faq.json` are
+built from the same facts; [public/.well-known/ai.txt](public/.well-known/ai.txt) is written by hand.
 
 ## Hosting: GitHub Pages with the custom domain
 
