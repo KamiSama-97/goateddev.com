@@ -21,6 +21,7 @@ English lives at the root, Spanish under `/es/`, with the same path after the pr
 | `/centrex/github-copilot/`, `/es/centrex/github-copilot/` | Use GitHub Copilot with Genesys Cloud (guide) |
 | `/centrex/docs/`, `/es/centrex/docs/` | Centrex documentation (one page per file of the public docs repository) |
 | `/centrex/blog/`, `/es/centrex/blog/` | Centrex articles: the list, and one page per article at `<slug>/` |
+| `/privacy/`, `/es/privacy/` | Privacy and cookies: what the site stores and what Google Analytics collects |
 
 Centrex pages keep these addresses when the portfolio grows. Every Centrex page exists in both languages, with
 the same slug.
@@ -108,6 +109,17 @@ portfolio home carry structured data from the same file and the same byline
 ([src/components/Byline.astro](src/components/Byline.astro)); the documentation takes its dates from
 `centrex.docsDates` in [src/config.ts](src/config.ts) and an article from its `date`. `/ai/summary.json` and `/ai/faq.json` are
 built from the same facts; [public/.well-known/ai.txt](public/.well-known/ai.txt) is written by hand.
+
+## Google Analytics
+
+Set `site.analyticsId` in [src/config.ts](src/config.ts) to the measurement ID of the Google Analytics 4
+property (`G-XXXXXXXXXX`). While it is empty, the site loads nothing from Google and shows no cookie banner.
+
+With an ID, every page shows a cookie banner ([src/components/CookieConsent.astro](src/components/CookieConsent.astro)).
+Analytics loads only after the visitor accepts, with its advertising features off; the "Cookie settings" button
+in the footer shows the banner again, and rejecting there deletes the Analytics cookies. The privacy page
+([src/components/PrivacyPage.astro](src/components/PrivacyPage.astro)) says what is collected: keep it true
+when the setup changes.
 
 ## Hosting: GitHub Pages with the custom domain
 

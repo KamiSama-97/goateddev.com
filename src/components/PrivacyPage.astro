@@ -1,0 +1,117 @@
+---
+// ABOUTME: "Privacy and cookies" page body, in English or Spanish: what the site stores in the browser, what
+// ABOUTME: Google Analytics collects once accepted, and how to change that choice. The banner links here.
+import { site } from "../config.ts";
+import type { Lang } from "../i18n.ts";
+import "../styles/article.css";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const googlePrivacy = "https://policies.google.com/privacy";
+const googleAnalyticsData = "https://support.google.com/analytics/answer/6004245";
+
+const words = {
+  en: {
+    kicker: "goateddev.com",
+    heading: "Privacy and cookies",
+    lead: "This site counts visits with Google Analytics, and only after you accept. Nothing from Google loads before that. This page is about the website: Centrex, the tool, runs on your machine and sends no telemetry.",
+    analyticsHeading: "Google Analytics, only if you accept",
+    analytics: [
+      "If you press Accept in the cookie banner, the site loads Google Analytics 4. It records which pages are visited, simple actions on them (reaching the end of a page, following a link to another site), the page that led here, the approximate place of the visit (country and city, worked out from the IP address) and the kind of device and browser. It is used to know which pages are read, in order to improve them.",
+      "Analytics then sets two cookies, _ga and _ga_<id>, that tell one visitor from another and last up to two years. The advertising features of Analytics are off: no ad cookies, no ad personalisation, no Google signals.",
+      "The service is provided by Google Ireland Limited, which may process the data on servers outside the European Union.",
+    ],
+    googleLinks: [
+      ["Google's privacy policy", googlePrivacy],
+      ["How Google Analytics safeguards data", googleAnalyticsData],
+    ],
+    changeHeading: "Change your choice",
+    change:
+      "Every page has a “Cookie settings” button in its footer that shows the banner again. Rejecting there turns Analytics off and deletes its cookies. If you never choose, nothing is loaded.",
+    storedHeading: "What the site keeps in your browser without asking",
+    stored: [
+      "Two values in the browser's local storage, which never leave your device: the theme you chose (light or dark) and your answer to the cookie banner.",
+      "The demo video loads from YouTube (youtube-nocookie.com) only when you press play.",
+      "The site is hosted on GitHub Pages. Like any web host, GitHub receives the IP address of each request.",
+    ],
+    whoHeading: "Who is responsible",
+    who: "This site is run by Alexis Bermúdez. To ask what data exists about your visits, or to have it deleted, write through one of the profiles below. You can also complain to your data protection authority; in Spain, the AEPD.",
+    linkedin: "LinkedIn",
+    github: "GitHub",
+  },
+  es: {
+    kicker: "goateddev.com",
+    heading: "Privacidad y cookies",
+    lead: "Este sitio cuenta las visitas con Google Analytics, y solo después de que aceptes. Antes no se carga nada de Google. Esta página trata del sitio web: Centrex, la herramienta, se ejecuta en tu máquina y no envía telemetría.",
+    analyticsHeading: "Google Analytics, solo si aceptas",
+    analytics: [
+      "Si pulsas Aceptar en el aviso de cookies, el sitio carga Google Analytics 4. Registra qué páginas se visitan, acciones sencillas en ellas (llegar al final de una página, seguir un enlace a otro sitio), la página desde la que se llegó, el lugar aproximado de la visita (país y ciudad, deducidos de la dirección IP) y el tipo de dispositivo y navegador. Sirve para saber qué páginas se leen y así mejorarlas.",
+      "Analytics crea entonces dos cookies, _ga y _ga_<id>, que distinguen a un visitante de otro y duran hasta dos años. Las funciones publicitarias de Analytics están desactivadas: sin cookies de anuncios, sin personalización de anuncios, sin Google signals.",
+      "El servicio lo presta Google Ireland Limited, que puede tratar los datos en servidores fuera de la Unión Europea.",
+    ],
+    googleLinks: [
+      ["Política de privacidad de Google", googlePrivacy],
+      ["Cómo protege los datos Google Analytics", googleAnalyticsData],
+    ],
+    changeHeading: "Cambiar tu elección",
+    change:
+      "Cada página tiene en el pie un botón «Configurar cookies» que vuelve a mostrar el aviso. Rechazar ahí desactiva Analytics y borra sus cookies. Si nunca eliges, no se carga nada.",
+    storedHeading: "Lo que el sitio guarda en tu navegador sin preguntar",
+    stored: [
+      "Dos valores en el almacenamiento local del navegador, que no salen de tu dispositivo: el tema que elegiste (claro u oscuro) y tu respuesta al aviso de cookies.",
+      "El vídeo de demostración se carga desde YouTube (youtube-nocookie.com) solo cuando pulsas reproducir.",
+      "El sitio está alojado en GitHub Pages. Como cualquier alojamiento web, GitHub recibe la dirección IP de cada petición.",
+    ],
+    whoHeading: "Quién es el responsable",
+    who: "Este sitio lo gestiona Alexis Bermúdez. Para preguntar qué datos existen sobre tus visitas, o pedir que se borren, escribe a través de uno de los perfiles de abajo. También puedes reclamar ante tu autoridad de protección de datos; en España, la AEPD.",
+    linkedin: "LinkedIn",
+    github: "GitHub",
+  },
+}[lang];
+---
+
+<div class="wrap article">
+  <section class="hero">
+    <p class="kicker">{words.kicker}</p>
+    <h1>{words.heading}</h1>
+    <p class="lead">{words.lead}</p>
+  </section>
+
+  <section class="prose">
+    <h2>{words.analyticsHeading}</h2>
+    {words.analytics.map((paragraph) => <p>{paragraph}</p>)}
+    <ul>
+      {
+        words.googleLinks.map(([label, href]) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="prose">
+    <h2>{words.changeHeading}</h2>
+    <p>{words.change}</p>
+  </section>
+
+  <section class="prose">
+    <h2>{words.storedHeading}</h2>
+    <ul>
+      {words.stored.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+
+  <section class="prose">
+    <h2>{words.whoHeading}</h2>
+    <p>{words.who}</p>
+    <ul>
+      <li><a href={site.linkedin}>{words.linkedin}</a></li>
+      <li><a href={site.github}>{words.github}</a></li>
+    </ul>
+  </section>
+</div>

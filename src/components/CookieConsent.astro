@@ -1,0 +1,170 @@
+---
+// ABOUTME: Cookie banner that asks before Google Analytics runs: nothing from Google loads until the visitor
+// ABOUTME: accepts, and rejecting later removes the Analytics cookies. Rendered only when site.analyticsId is set.
+import { site } from "../config.ts";
+import { type Lang, localized } from "../i18n.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const privacy = localized("/privacy/", lang);
+
+const words = {
+  en: {
+    label: "Cookies",
+    text: "This site uses Google Analytics cookies to count visits, only if you accept.",
+    more: "Privacy and cookies",
+    reject: "Reject",
+    accept: "Accept",
+  },
+  es: {
+    label: "Cookies",
+    text: "Este sitio usa cookies de Google Analytics para contar visitas, solo si aceptas.",
+    more: "Privacidad y cookies",
+    reject: "Rechazar",
+    accept: "Aceptar",
+  },
+}[lang];
+---
+
+<div class="consent" role="region" aria-label={words.label} data-consent data-analytics-id={site.analyticsId} hidden>
+  <p>{words.text} <a href={privacy}>{words.more}</a></p>
+  <div class="consent-actions">
+    <!-- Both choices look the same: rejecting must be as easy as accepting. -->
+    <button class="btn btn-glass" type="button" data-consent-choice="denied">{words.reject}</button>
+    <button class="btn btn-glass" type="button" data-consent-choice="granted">{words.accept}</button>
+  </div>
+</div>
+
+<script>
+  const banner = document.querySelector<HTMLElement>("[data-consent]");
+  const id = banner?.dataset.analyticsId ?? "";
+
+  if (banner && id !== "") {
+    const key = "analytics-consent";
+    const page = window as Window & { dataLayer?: unknown[] };
+    // Google's own switch: while "ga-disable-<id>" is true, a loaded Analytics sends nothing.
+    const flags = window as unknown as Record<string, unknown>;
+    let loaded = false;
+
+    const savedChoice = () => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null; // Storage can be blocked; the banner then asks again on the next page.
+      }
+    };
+
+    const startAnalytics = () => {
+      flags[`ga-disable-${id}`] = false;
+      if (loaded) return;
+      loaded = true;
+      const dataLayer = (page.dataLayer ??= []);
+      // gtag.js reads the arguments object itself, so an array would be ignored.
+      const gtag = function () {
+        dataLayer.push(arguments);
+      } as (...args: unknown[]) => void;
+      // Measurement only: nothing for advertising.
+      gtag("consent", "default", {
+        analytics_storage: "granted",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+      gtag("js", new Date());
+      gtag("config", id, { allow_google_signals: false, allow_ad_personalization_signals: false });
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+      document.head.append(script);
+    };
+
+    const stopAnalytics = () => {
+      flags[`ga-disable-${id}`] = true;
+      // Analytics sets its cookies on the widest domain it can, so each parent domain is tried.
+      const labels = location.hostname.split(".");
+      const domains = labels.map((_, index) => labels.slice(index).join("."));
+      for (const cookie of document.cookie.split(";")) {
+        const name = cookie.split("=")[0]?.trim() ?? "";
+        if (!name.startsWith("_ga")) continue;
+        document.cookie = `${name}=; Max-Age=0; path=/`;
+        for (const domain of domains) document.cookie = `${name}=; Max-Age=0; path=/; domain=.${domain}`;
+      }
+    };
+
+    for (const button of banner.querySelectorAll<HTMLButtonElement>("[data-consent-choice]")) {
+      button.addEventListener("click", () => {
+        const choice = button.dataset.consentChoice === "granted" ? "granted" : "denied";
+        try {
+          localStorage.setItem(key, choice);
+        } catch {
+          // Storage can be blocked; the choice still holds for this page.
+        }
+        banner.hidden = true;
+        if (choice === "granted") startAnalytics();
+        else stopAnalytics();
+      });
+    }
+
+    // The footer button brings the banner back, so a choice can be changed on any page.
+    for (const opener of document.querySelectorAll<HTMLButtonElement>("[data-consent-open]")) {
+      opener.hidden = false;
+      opener.addEventListener("click", () => {
+        banner.hidden = false;
+        banner.querySelector<HTMLButtonElement>("button")?.focus();
+      });
+    }
+
+    const saved = savedChoice();
+    if (saved === "granted") startAnalytics();
+    else if (saved !== "denied") banner.hidden = false;
+  }
+</script>
+
+<style>
+  .consent {
+    position: fixed;
+    inset: auto 1rem 1.25rem;
+    z-index: 55;
+    max-width: 44rem;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem 1rem 1.5rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .consent[hidden] {
+    display: none;
+  }
+  .consent p {
+    margin: 0;
+    flex: 1;
+  }
+  .consent-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .consent .btn {
+    padding: 0.75rem 1.25rem;
+    cursor: pointer;
+    backdrop-filter: none;
+  }
+  @media (max-width: 560px) {
+    .consent {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 1.1rem 1.25rem;
+    }
+    .consent .btn {
+      flex: 1;
+    }
+  }
+</style>

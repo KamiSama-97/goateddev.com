@@ -1,0 +1,14 @@
+---
+// ABOUTME: "Privacy and cookies" page in Spanish, at /es/privacy/.
+// ABOUTME: Body in components/PrivacyPage.astro, shared with the English page.
+import PrivacyPage from "../../../components/PrivacyPage.astro";
+import Base from "../../../layouts/Base.astro";
+
+const title = "Privacidad y cookies · goateddev";
+const description =
+  "Qué guarda goateddev.com en tu navegador, qué recoge Google Analytics cuando aceptas y cómo cambiar tu elección.";
+---
+
+<Base title={title} description={description}>
+  <PrivacyPage lang="es" />
+</Base>

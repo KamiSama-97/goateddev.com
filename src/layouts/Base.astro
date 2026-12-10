@@ -6,6 +6,7 @@ import "@fontsource-variable/playfair-display";
 import "@fontsource-variable/playfair-display/wght-italic.css";
 import "@fontsource-variable/jetbrains-mono";
 import CentrexMark from "../components/CentrexMark.astro";
+import CookieConsent from "../components/CookieConsent.astro";
 import { site } from "../config.ts";
 import { counterpartOf, isCentrexPage, type Lang, langOf, localized } from "../i18n.ts";
 
@@ -32,6 +33,7 @@ const home = localized("/", lang);
 const centrexHome = localized("/centrex/", lang);
 const centrexDocs = localized("/centrex/docs/", lang);
 const centrexBlog = localized("/centrex/blog/", lang);
+const privacy = localized("/privacy/", lang);
 // Centrex pages carry the Centrex icon and share card; the portfolio keeps its own icon.
 const onCentrex = isCentrexPage(path);
 const shareImage = new URL("/centrex-og.png", site.origin).href;
@@ -47,6 +49,8 @@ const words = {
     skip: "Skip to content",
     copy: "copy",
     copied: "copied",
+    privacy: "Privacy",
+    cookieSettings: "Cookie settings",
     notAffiliated:
       "Centrex is not affiliated with, endorsed by or sponsored by Genesys. Genesys and Genesys Cloud are trademarks of Genesys Cloud Services, Inc.",
   },
@@ -60,6 +64,8 @@ const words = {
     skip: "Saltar al contenido",
     copy: "copiar",
     copied: "copiado",
+    privacy: "Privacidad",
+    cookieSettings: "Configurar cookies",
     notAffiliated:
       "Centrex no está afiliado, respaldado ni patrocinado por Genesys. Genesys y Genesys Cloud son marcas comerciales de Genesys Cloud Services, Inc.",
   },
@@ -167,12 +173,24 @@ const words = {
       <div class="wrap foot-row">
         <p class="foot-mark" aria-hidden="true">GOATEDDEV.</p>
         <div class="foot-text">
-          <p><a href={site.github}>GitHub</a></p>
+          <p class="foot-links">
+            <a href={site.github}>GitHub</a>
+            <a href={privacy}>{words.privacy}</a>
+            {
+              site.analyticsId && (
+                // Shown by the cookie banner's script, which is what it opens.
+                <button type="button" data-consent-open hidden>
+                  {words.cookieSettings}
+                </button>
+              )
+            }
+          </p>
           <p>© {new Date().getFullYear()} {site.owner}</p>
           <p class="legal">{words.notAffiliated}</p>
         </div>
       </div>
     </footer>
+    {site.analyticsId && <CookieConsent lang={lang} />}
   </body>
 </html>
 
@@ -651,8 +669,24 @@ const words = {
     color: var(--muted);
     text-decoration: none;
   }
-  .foot a:hover {
+  .foot a:hover,
+  .foot-links button:hover {
     color: var(--strong);
+  }
+  .foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem 1.5rem;
+  }
+  .foot-links button {
+    font: inherit;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.3s var(--ease-out);
   }
   .legal {
     font-size: 0.75rem;
@@ -665,6 +699,9 @@ const words = {
     }
     .foot-text {
       text-align: left;
+    }
+    .foot-links {
+      justify-content: flex-start;
     }
   }
   @keyframes blink {

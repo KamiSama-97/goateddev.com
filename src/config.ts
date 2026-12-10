@@ -6,6 +6,8 @@ export const site = {
   owner: "Alexis Bermúdez",
   github: "https://github.com/KamiSama-97",
   linkedin: "https://www.linkedin.com/in/alexis-bermudez/",
+  /** Google Analytics 4 measurement ID ("G-XXXXXXXXXX"). Empty turns Analytics and the cookie banner off. */
+  analyticsId: "G-4K8GZG2DQ3" as string,
 };
 
 /** The public docs repository: source of the documentation pages and the issue tracker. */
