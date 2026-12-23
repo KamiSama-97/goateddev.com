@@ -7,6 +7,7 @@ import "@fontsource-variable/playfair-display/wght-italic.css";
 import "@fontsource-variable/jetbrains-mono";
 import CentrexMark from "../components/CentrexMark.astro";
 import CookieConsent from "../components/CookieConsent.astro";
+import GoatMark from "../components/GoatMark.astro";
 import { site } from "../config.ts";
 import { counterpartOf, isCentrexPage, type Lang, langOf, localized } from "../i18n.ts";
 
@@ -34,9 +35,11 @@ const centrexHome = localized("/centrex/", lang);
 const centrexDocs = localized("/centrex/docs/", lang);
 const centrexBlog = localized("/centrex/blog/", lang);
 const privacy = localized("/privacy/", lang);
-// Centrex pages carry the Centrex icon and share card; the portfolio keeps its own icon.
-const onCentrex = isCentrexPage(path);
-const shareImage = new URL("/centrex-og.png", site.origin).href;
+// Centrex pages carry the Centrex icons and share card; every other page carries the goateddev ones.
+const brand = isCentrexPage(path)
+  ? { icon: "/centrex-icon.svg", touchIcon: "/centrex-apple-touch-icon.png", share: "/centrex-og.png" }
+  : { icon: "/favicon.svg", touchIcon: "/apple-touch-icon.png", share: "/goateddev-og.png" };
+const shareImage = new URL(brand.share, site.origin).href;
 
 const words = {
   en: {
@@ -95,18 +98,12 @@ const words = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content={lang === "en" ? "en_US" : "es_ES"} />
-    {
-      onCentrex && (
-        <>
-          <meta property="og:image" content={shareImage} />
-          <meta property="og:image:width" content="1200" />
-          <meta property="og:image:height" content="630" />
-          <meta name="twitter:card" content="summary_large_image" />
-          <link rel="apple-touch-icon" href="/centrex-apple-touch-icon.png" />
-        </>
-      )
-    }
-    <link rel="icon" href={onCentrex ? "/centrex-icon.svg" : "/favicon.svg"} type="image/svg+xml" />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href={brand.touchIcon} />
+    <link rel="icon" href={brand.icon} type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {structuredDataJson && <script type="application/ld+json" set:html={structuredDataJson} />}
     <!-- Marks that scripts run, so content waiting to be revealed is hidden only when it can be shown again. -->
@@ -123,7 +120,7 @@ const words = {
     <div class="noise" aria-hidden="true"></div>
     <header class="top" data-top>
       <div class="wrap top-row">
-        <a class="brand" href={home}>goateddev.</a>
+        <a class="brand" href={home}><GoatMark id="brand-goat-mark" size={32} /><span class="brand-name">goateddev.</span></a>
         <nav class="top-nav">
           <a class="product" href={centrexHome}><CentrexMark id="nav-centrex-mark" size={20} />Centrex</a>
           <a href={centrexDocs}>
@@ -511,6 +508,9 @@ const words = {
     gap: 1rem;
   }
   .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     font: 700 1.5rem/1 var(--serif);
     letter-spacing: -0.04em;
     color: var(--strong);
@@ -600,12 +600,18 @@ const words = {
       transform: scale(1.05);
     }
   }
-  @media (max-width: 480px) {
+  @media (max-width: 640px) {
     .wrap {
       padding: 0 18px;
     }
-    .brand {
-      font-size: 1.25rem;
+    /* Phones have no room for the name next to the links: the goat stands alone, screen readers keep the name. */
+    .brand-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     .top-nav {
       gap: 0.9rem;
@@ -625,9 +631,6 @@ const words = {
   @media (max-width: 360px) {
     .wrap {
       padding: 0 14px;
-    }
-    .brand {
-      font-size: 1.1rem;
     }
     .top-nav {
       gap: 0.55rem;
