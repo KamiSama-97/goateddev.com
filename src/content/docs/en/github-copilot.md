@@ -15,7 +15,7 @@ Copilot.
 With a Copilot Business or Copilot Enterprise seat, an admin of the GitHub organization or enterprise must first
 turn on the **MCP servers in Copilot** policy, which is off by default; until then Copilot uses no MCP server.
 
-Install Centrex (`npm install -g centrex`) and put a `.vscode/mcp.json` in your project:
+Install Centrex (`npm install -g centrex-genesys-cloud-mcp-server`) and put a `.vscode/mcp.json` in your project:
 
 ```json
 {

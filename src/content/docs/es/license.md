@@ -15,7 +15,8 @@ Copyright (c) 2026 Alexis Bermúdez. All rights reserved.
 
 1. Definitions
 
-"Software" means the centrex package as distributed by the copyright holder,
+"Software" means the centrex-genesys-cloud-mcp-server package,
+previously published as centrex, as distributed by the copyright holder,
 including its executable code, its catalog files and its documentation.
 "You" means the person or organization that installs or uses the Software.
 

@@ -16,7 +16,7 @@ Con un puesto de Copilot Business o Copilot Enterprise, un administrador de la o
 debe activar primero la política **MCP servers in Copilot**, que está desactivada por defecto; hasta entonces
 Copilot no usa ningún servidor MCP.
 
-Instala Centrex (`npm install -g centrex`) y pon un `.vscode/mcp.json` en tu proyecto:
+Instala Centrex (`npm install -g centrex-genesys-cloud-mcp-server`) y pon un `.vscode/mcp.json` en tu proyecto:
 
 ```json
 {

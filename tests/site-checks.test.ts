@@ -108,7 +108,7 @@ describe("checkSite", () => {
       '<a href="../centrex/">relative</a>',
       '<a href="#top">same page</a>',
       '<a href="/llms.txt">file</a>',
-      '<a href="https://www.npmjs.com/package/centrex">npm</a>',
+      '<a href="https://www.npmjs.com/package/centrex-genesys-cloud-mcp-server">npm</a>',
       '<a href="mailto:someone@example.com">mail</a>',
       '<iframe src="https://www.youtube-nocookie.com/embed/abc"></iframe>',
     ].join("");
