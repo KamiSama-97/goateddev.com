@@ -44,9 +44,9 @@ O en el `.mcp.json` de un proyecto, leyendo las credenciales de tu entorno en lu
 En Windows nativo, donde `centrex` es un shim `.cmd` de npm, usa `cmd` como comando y `["/c", "centrex", "mcp"]`
 como argumentos.
 
-Sin una instalación global, `npx` descarga Centrex la primera vez: termina el comando con `-- npx -y centrex mcp`,
-o usa `"command": "npx"` y `"args": ["-y", "centrex", "mcp"]` en el archivo (`cmd` y
-`["/c", "npx", "-y", "centrex", "mcp"]` en Windows nativo).
+Sin una instalación global, `npx` descarga Centrex la primera vez: termina el comando con `-- npx -y centrex-genesys-cloud-mcp-server mcp`,
+o usa `"command": "npx"` y `"args": ["-y", "centrex-genesys-cloud-mcp-server", "mcp"]` en el archivo (`cmd` y
+`["/c", "npx", "-y", "centrex-genesys-cloud-mcp-server", "mcp"]` en Windows nativo).
 
 **Nunca pongas la herramienta `apply` en la lista de permitidos.** Su aviso de permiso es el único momento en que
 una persona aprueba una escritura. En Claude Code, las herramientas de solo lectura pueden ir en

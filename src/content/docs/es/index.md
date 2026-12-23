@@ -14,7 +14,7 @@ Funciona con seis acciones sobre la Platform API de Genesys Cloud: `search`, `de
 ese plan que una persona aprueba.
 
 Es un comando (`centrex`) y un servidor MCP (`centrex mcp`) en un solo paquete npm:
-[centrex en npm](https://www.npmjs.com/package/centrex).
+[centrex-genesys-cloud-mcp-server en npm](https://www.npmjs.com/package/centrex-genesys-cloud-mcp-server).
 
 **Sitio web:** [goateddev.com/es/centrex](https://goateddev.com/es/centrex/) ·
 [Servidor MCP para Genesys Cloud](https://goateddev.com/es/centrex/mcp-server/) ·
@@ -23,7 +23,7 @@ Es un comando (`centrex`) y un servidor MCP (`centrex mcp`) en un solo paquete n
 [Usar GitHub Copilot con Genesys Cloud](https://goateddev.com/es/centrex/github-copilot/) ·
 En inglés: [goateddev.com/centrex](https://goateddev.com/centrex/)
 
-El repositorio público de documentación, [KamiSama-97/centrex-docs](https://github.com/KamiSama-97/centrex-docs), contiene esta documentación y el gestor
+El repositorio público de documentación, [KamiSama-97/centrex-genesys-cloud-mcp-server](https://github.com/KamiSama-97/centrex-genesys-cloud-mcp-server), contiene esta documentación y el gestor
 de incidencias. El código fuente no es público.
 
 ## Qué puedes pedir
@@ -67,11 +67,11 @@ Más cosas que pedir:
 Centrex necesita Node.js 22 o posterior.
 
 ```sh
-npm install -g centrex
+npm install -g centrex-genesys-cloud-mcp-server
 centrex --help
 ```
 
-Para usarlo sin instalarlo, pon `npx -y centrex` en lugar de `centrex`.
+Para usarlo sin instalarlo, pon `npx -y centrex-genesys-cloud-mcp-server` en lugar de `centrex`.
 
 ## Conéctalo a tu agente
 
@@ -82,7 +82,7 @@ claude mcp add centrex \
   -e GENESYSCLOUD_REGION=mypurecloud.ie \
   -e GENESYSCLOUD_OAUTHCLIENT_ID=<client id> \
   -e GENESYSCLOUD_OAUTHCLIENT_SECRET=<client secret> \
-  -- npx -y centrex mcp
+  -- npx -y centrex-genesys-cloud-mcp-server mcp
 ```
 
 | Cliente | Guía | Guía paso a paso | Estado |
@@ -187,7 +187,7 @@ escritura aprobada a la vez.
 
 ## Preguntas y problemas
 
-Abre una [incidencia](https://github.com/KamiSama-97/centrex-docs/issues). Nunca pegues un secreto de cliente, un token ni
+Abre una [incidencia](https://github.com/KamiSama-97/centrex-genesys-cloud-mcp-server/issues). Nunca pegues un secreto de cliente, un token ni
 datos de tu org en una incidencia. Para informar de un problema de seguridad, consulta [Seguridad](/es/centrex/docs/security/).
 
 ## Licencia

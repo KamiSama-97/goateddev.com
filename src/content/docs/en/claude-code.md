@@ -43,9 +43,9 @@ Or in a project's `.mcp.json`, reading the credentials from your environment ins
 On native Windows, where `centrex` is an npm `.cmd` shim, use `cmd` as the command and `["/c", "centrex", "mcp"]`
 as the arguments.
 
-Without a global install, `npx` downloads Centrex the first time: end the command with `-- npx -y centrex mcp`,
-or use `"command": "npx"` and `"args": ["-y", "centrex", "mcp"]` in the file (`cmd` and
-`["/c", "npx", "-y", "centrex", "mcp"]` on native Windows).
+Without a global install, `npx` downloads Centrex the first time: end the command with `-- npx -y centrex-genesys-cloud-mcp-server mcp`,
+or use `"command": "npx"` and `"args": ["-y", "centrex-genesys-cloud-mcp-server", "mcp"]` in the file (`cmd` and
+`["/c", "npx", "-y", "centrex-genesys-cloud-mcp-server", "mcp"]` on native Windows).
 
 **Never allow-list the `apply` tool.** Its permission prompt is the only moment a human approves a write. In
 Claude Code, the read-only tools can go in `permissions.allow`, but `mcp__centrex__apply` must not, and neither

@@ -11,17 +11,17 @@ export const site = {
 };
 
 /** The public docs repository: source of the documentation pages and the issue tracker. */
-const docsRepo = "https://github.com/KamiSama-97/centrex-docs";
+const docsRepo = "https://github.com/KamiSama-97/centrex-genesys-cloud-mcp-server";
 
 export const centrex = {
-  npm: "https://www.npmjs.com/package/centrex",
+  npm: "https://www.npmjs.com/package/centrex-genesys-cloud-mcp-server",
   docsRepo,
   /** Day of the first release, 0.1.0, from the changelog. */
   released: "2026-12-04",
   /** Day the documentation pages went out and day one of them last changed what it says. */
-  docsDates: { published: "2026-12-06", updated: "2026-12-06" },
+  docsDates: { published: "2026-12-06", updated: "2026-12-23" },
   /** Day the landing page last changed what it says. Set it again with every change to its content. */
-  landingUpdated: "2026-12-08",
+  landingUpdated: "2026-12-23",
   issues: `${docsRepo}/issues`,
   youtubeChannel: "https://www.youtube.com/@AnotherNPC-j8t",
   /** YouTube id of the demo video (the part after `v=`). Null shows a link to the channel instead. */
@@ -41,7 +41,7 @@ function claudeMcpAdd(...extraEnv: string[]): string {
 
 /** Install Centrex, then connect it to Claude Code: the two commands every install section shows. */
 export const centrexCommands = {
-  install: "npm install -g centrex",
+  install: "npm install -g centrex-genesys-cloud-mcp-server",
   connect: claudeMcpAdd(),
   /** The connect command for a session that should only read: plan and apply refuse every write. */
   connectReadOnly: claudeMcpAdd("CENTREX_READ_ONLY=1"),

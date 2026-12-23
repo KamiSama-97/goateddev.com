@@ -29,7 +29,7 @@ quedar fuera del control de versiones) o al `mcp_config.json` del usuario:
 }
 ```
 
-Esto necesita Centrex instalado (`npm install -g centrex`). En Windows nativo usa `"command": "cmd"` y
+Esto necesita Centrex instalado (`npm install -g centrex-genesys-cloud-mcp-server`). En Windows nativo usa `"command": "cmd"` y
 `"args": ["/c", "centrex", "mcp"]`.
 
 La documentación de Devin no dice que los valores de `env` se puedan leer de tu entorno, así que, hasta que la

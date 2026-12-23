@@ -62,7 +62,7 @@ describe("centrexStructuredData", () => {
     );
     expect(organization.contactPoint).toMatchObject({
       "@type": "ContactPoint",
-      url: "https://github.com/KamiSama-97/centrex-docs/issues",
+      url: "https://github.com/KamiSama-97/centrex-genesys-cloud-mcp-server/issues",
     });
   });
 
@@ -130,7 +130,7 @@ describe("centrexPageStructuredData", () => {
       expect(pageNode(slug, "en", "Organization")).toMatchObject({
         name: "goateddev",
         sameAs: expect.arrayContaining(["https://www.linkedin.com/in/alexis-bermudez/"]),
-        contactPoint: { url: "https://github.com/KamiSama-97/centrex-docs/issues" },
+        contactPoint: { url: "https://github.com/KamiSama-97/centrex-genesys-cloud-mcp-server/issues" },
       });
     }
   });

@@ -14,7 +14,7 @@ It works through six actions on the Genesys Cloud Platform API: `search`, `descr
 that plan that a person approves.
 
 It is a command (`centrex`) and an MCP server (`centrex mcp`) in one npm package:
-[centrex on npm](https://www.npmjs.com/package/centrex).
+[centrex-genesys-cloud-mcp-server on npm](https://www.npmjs.com/package/centrex-genesys-cloud-mcp-server).
 
 **Website:** [goateddev.com/centrex](https://goateddev.com/centrex/) ·
 [MCP server for Genesys Cloud](https://goateddev.com/centrex/mcp-server/) ·
@@ -23,7 +23,7 @@ It is a command (`centrex`) and an MCP server (`centrex mcp`) in one npm package
 [Use GitHub Copilot with Genesys Cloud](https://goateddev.com/centrex/github-copilot/) ·
 En español: [goateddev.com/es/centrex](https://goateddev.com/es/centrex/)
 
-The public documentation repository, [KamiSama-97/centrex-docs](https://github.com/KamiSama-97/centrex-docs), holds this documentation and the issue
+The public documentation repository, [KamiSama-97/centrex-genesys-cloud-mcp-server](https://github.com/KamiSama-97/centrex-genesys-cloud-mcp-server), holds this documentation and the issue
 tracker. The source code is not public.
 
 ## What you can ask
@@ -67,11 +67,11 @@ More things to ask:
 Centrex needs Node.js 22 or later.
 
 ```sh
-npm install -g centrex
+npm install -g centrex-genesys-cloud-mcp-server
 centrex --help
 ```
 
-To use it without installing, put `npx -y centrex` in place of `centrex`.
+To use it without installing, put `npx -y centrex-genesys-cloud-mcp-server` in place of `centrex`.
 
 ## Connect it to your agent
 
@@ -82,7 +82,7 @@ claude mcp add centrex \
   -e GENESYSCLOUD_REGION=mypurecloud.ie \
   -e GENESYSCLOUD_OAUTHCLIENT_ID=<client id> \
   -e GENESYSCLOUD_OAUTHCLIENT_SECRET=<client secret> \
-  -- npx -y centrex mcp
+  -- npx -y centrex-genesys-cloud-mcp-server mcp
 ```
 
 | Client | Guide | Step-by-step guide | State |
@@ -187,7 +187,7 @@ approved write at a time.
 
 ## Questions and problems
 
-Open an [issue](https://github.com/KamiSama-97/centrex-docs/issues). Never paste a client secret, a token or
+Open an [issue](https://github.com/KamiSama-97/centrex-genesys-cloud-mcp-server/issues). Never paste a client secret, a token or
 data of your org in an issue. To report a security problem, see [Security](/centrex/docs/security/).
 
 ## License

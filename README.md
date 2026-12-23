@@ -43,7 +43,7 @@ npm run dates      # records the dates of the pages after a change of content
 
 The Centrex documentation lives in [src/content/docs/](src/content/docs/), one Markdown file per page:
 `en/<slug>.md` and `es/<slug>.md`, with the same slug. The English pages are copies of the public docs
-repository ([KamiSama-97/centrex-docs](https://github.com/KamiSama-97/centrex-docs)); each page's `source` names
+repository ([KamiSama-97/centrex-genesys-cloud-mcp-server](https://github.com/KamiSama-97/centrex-genesys-cloud-mcp-server)); each page's `source` names
 the file it copies. When that repository changes, update the English page and its Spanish translation together.
 Copies differ from the source only where the source points at itself: links lead to pages of this site, and
 sentences about "this repository" name the public docs repository. The Spanish licence page keeps the English

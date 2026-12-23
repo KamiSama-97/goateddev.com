@@ -169,7 +169,7 @@ export const centrexPageFaq: Record<FaqPageSlug, Record<Lang, Faq>> = {
       ],
       [
         "How do I connect Claude Code to Genesys Cloud?",
-        "Create an OAuth client with the Client Credentials grant in your org, install Centrex with npm install -g centrex, and add it to Claude Code with claude mcp add. Then run /mcp in Claude Code: centrex should be listed as connected.",
+        "Create an OAuth client with the Client Credentials grant in your org, install Centrex with npm install -g centrex-genesys-cloud-mcp-server, and add it to Claude Code with claude mcp add. Then run /mcp in Claude Code: centrex should be listed as connected.",
       ],
       [
         "Can Claude change my Genesys Cloud org on its own?",
@@ -187,7 +187,7 @@ export const centrexPageFaq: Record<FaqPageSlug, Record<Lang, Faq>> = {
       ],
       [
         "¿Cómo conecto Claude Code a Genesys Cloud?",
-        "Crea un cliente OAuth con el grant Client Credentials en tu org, instala Centrex con npm install -g centrex y añádelo a Claude Code con claude mcp add. Luego ejecuta /mcp en Claude Code: centrex debe aparecer como conectado.",
+        "Crea un cliente OAuth con el grant Client Credentials en tu org, instala Centrex con npm install -g centrex-genesys-cloud-mcp-server y añádelo a Claude Code con claude mcp add. Luego ejecuta /mcp en Claude Code: centrex debe aparecer como conectado.",
       ],
       [
         "¿Puede Claude cambiar mi org de Genesys Cloud por su cuenta?",
@@ -207,7 +207,7 @@ export const centrexPageFaq: Record<FaqPageSlug, Record<Lang, Faq>> = {
       ],
       [
         "How do I add Centrex to GitHub Copilot in VS Code?",
-        "Install Centrex with npm install -g centrex and create the file .vscode/mcp.json in your project. It holds no credentials: VS Code asks for the region, the client ID and the client secret the first time the server starts and keeps them in its secret storage.",
+        "Install Centrex with npm install -g centrex-genesys-cloud-mcp-server and create the file .vscode/mcp.json in your project. It holds no credentials: VS Code asks for the region, the client ID and the client secret the first time the server starts and keeps them in its secret storage.",
       ],
       [
         "Does Copilot Business or Copilot Enterprise need anything else?",
@@ -229,7 +229,7 @@ export const centrexPageFaq: Record<FaqPageSlug, Record<Lang, Faq>> = {
       ],
       [
         "¿Cómo añado Centrex a GitHub Copilot en VS Code?",
-        "Instala Centrex con npm install -g centrex y crea el archivo .vscode/mcp.json en tu proyecto. No contiene credenciales: VS Code pide la región, el client ID y el client secret la primera vez que arranca el servidor y los guarda en su almacén de secretos.",
+        "Instala Centrex con npm install -g centrex-genesys-cloud-mcp-server y crea el archivo .vscode/mcp.json en tu proyecto. No contiene credenciales: VS Code pide la región, el client ID y el client secret la primera vez que arranca el servidor y los guarda en su almacén de secretos.",
       ],
       [
         "¿Copilot Business o Copilot Enterprise necesitan algo más?",

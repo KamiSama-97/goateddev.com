@@ -9,9 +9,9 @@ source: "SECURITY.md"
 ## Informar de un problema
 
 No abras una incidencia pública para un problema de seguridad. Usa **Report a vulnerability** en la pestaña Security del
-[repositorio público de documentación](https://github.com/KamiSama-97/centrex-docs/security); el informe es privado.
+[repositorio público de documentación](https://github.com/KamiSama-97/centrex-genesys-cloud-mcp-server/security); el informe es privado.
 
-Indica qué versión de Centrex usas (`npm ls -g centrex`), qué
+Indica qué versión de Centrex usas (`npm ls -g centrex-genesys-cloud-mcp-server`), qué
 hiciste y qué pasó. Nunca incluyas un secreto de cliente, un token ni datos de tu org. Sustituye cada identificador
 por uno inventado.
 

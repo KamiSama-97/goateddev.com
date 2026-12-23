@@ -6,9 +6,17 @@ headTitle: "Registro de cambios de Centrex"
 source: "CHANGELOG.md"
 ---
 
-Cada cambio de comportamiento o de formato del paquete `centrex` que un agente, un script o una persona puede notar. El formato sigue [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); `0.1.0` es la primera versión.
+Cada cambio de comportamiento o de formato del paquete de Centrex que un agente, un script o una persona puede notar. El formato sigue [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); `0.1.0` es la primera versión.
 
 ## [Unreleased]
+
+## [0.1.5] - 2026-12-23
+
+### Cambiado
+
+- **El paquete de npm pasa a llamarse `centrex-genesys-cloud-mcp-server`**; antes era `centrex`. El comando sigue siendo `centrex` y el servidor MCP sigue siendo `centrex mcp`. Para cambiar, ejecuta `npm uninstall -g centrex` y luego `npm install -g centrex-genesys-cloud-mcp-server`: los dos paquetes instalan el mismo comando, así que el antiguo tiene que salir primero. Con `npx`, usa `npx -y centrex-genesys-cloud-mcp-server mcp`. El paquete `centrex` se queda en 0.1.4 y no recibe más versiones.
+- La entrada del MCP Registry oficial es ahora `io.github.KamiSama-97/centrex-genesys-cloud-mcp-server`, con el título "Centrex: MCP server for Genesys Cloud™".
+- La documentación pública y el gestor de incidencias se han movido a `https://github.com/KamiSama-97/centrex-genesys-cloud-mcp-server`.
 
 ## [0.1.4] - 2026-12-06
 
