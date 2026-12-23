@@ -117,7 +117,7 @@ describe("centrexPageStructuredData", () => {
 
   it("gives each article its headline, author and dates", () => {
     const article = pageNode("mcp-server", "en", "TechArticle");
-    expect(article.headline).toBe("Genesys Cloud MCP server for Claude and GitHub Copilot | Centrex");
+    expect(article.headline).toBe("What is an MCP server for Genesys Cloud? | Centrex");
     expect(article.author).toMatchObject({ "@type": "Person", name: "Alexis Bermúdez" });
     expect(article.datePublished).toBe("2026-12-05");
     expect(pageNode("claude", "en", "TechArticle").datePublished).toBe("2026-12-06");

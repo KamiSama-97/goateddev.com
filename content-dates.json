@@ -1,7 +1,7 @@
 {
   "/centrex/": {
     "updated": "2026-12-23",
-    "fingerprint": "33a4a034ca4d412a"
+    "fingerprint": "44a4e9ac4e71df87"
   },
   "/centrex/blog/": {
     "updated": "2026-12-06",
@@ -13,7 +13,7 @@
   },
   "/centrex/claude/": {
     "updated": "2026-12-23",
-    "fingerprint": "6016e61ec5315cd9"
+    "fingerprint": "7be96fd4eafb26a3"
   },
   "/centrex/compare/": {
     "updated": "2026-12-08",
@@ -61,19 +61,19 @@
   },
   "/centrex/github-copilot/": {
     "updated": "2026-12-23",
-    "fingerprint": "d3f2d5f49946e0dd"
+    "fingerprint": "8d241dd2e36aa196"
   },
   "/centrex/mcp-server/": {
     "updated": "2026-12-23",
-    "fingerprint": "cdcffc4e8aa46e85"
+    "fingerprint": "c2cd84d5695493d3"
   },
   "/centrex/safe-writes/": {
-    "updated": "2026-12-06",
-    "fingerprint": "79c942eba38f27e5"
+    "updated": "2026-12-23",
+    "fingerprint": "76460cb7e4af71ca"
   },
   "/es/centrex/": {
     "updated": "2026-12-23",
-    "fingerprint": "4fb6438603501167"
+    "fingerprint": "2291c272961413ba"
   },
   "/es/centrex/blog/": {
     "updated": "2026-12-06",
@@ -85,7 +85,7 @@
   },
   "/es/centrex/claude/": {
     "updated": "2026-12-23",
-    "fingerprint": "88169edc21e22055"
+    "fingerprint": "6f0f41985a1facbc"
   },
   "/es/centrex/compare/": {
     "updated": "2026-12-08",
@@ -133,14 +133,14 @@
   },
   "/es/centrex/github-copilot/": {
     "updated": "2026-12-23",
-    "fingerprint": "acbd2ec791a1c007"
+    "fingerprint": "37352a8d0ae65518"
   },
   "/es/centrex/mcp-server/": {
     "updated": "2026-12-23",
-    "fingerprint": "38062d1cc5ea4e19"
+    "fingerprint": "9bb13f39ef63b21c"
   },
   "/es/centrex/safe-writes/": {
-    "updated": "2026-12-06",
-    "fingerprint": "9a965b15b5c9d1ee"
+    "updated": "2026-12-23",
+    "fingerprint": "1a8a86106367b3e3"
   }
 }

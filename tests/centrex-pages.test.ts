@@ -31,8 +31,10 @@ describe("centrexPages", () => {
     expect(centrexPages["github-copilot"].en.query).toBe("GitHub Copilot Genesys Cloud");
   });
 
-  it("targets the main search query with the MCP server page", () => {
-    expect(centrexPages["mcp-server"].en.query).toBe("Genesys Cloud MCP server");
+  it("leaves the main search query to the landing page, so the MCP server page explains the term", () => {
+    expect(centrexLanding.en.title).toContain("Genesys Cloud MCP Server");
+    expect(centrexLanding.es.title).toContain("MCP para Genesys Cloud");
+    expect(centrexPages["mcp-server"].en.query).toBe("what is an MCP server for Genesys Cloud");
   });
 
   for (const [slug, page] of Object.entries(centrexPages)) {

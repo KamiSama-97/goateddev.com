@@ -12,30 +12,30 @@ type SearchFacts = {
 /** Title and meta description of the landing page, /centrex/. The title opens with the name, set apart by a bar. */
 export const centrexLanding = {
   en: {
-    title: "Centrex | Connect Claude and Copilot to Genesys Cloud",
+    title: "Centrex | Genesys Cloud MCP Server for Claude and Copilot",
     description:
       "Centrex is an MCP server for Genesys Cloud that lets Claude, GitHub Copilot and other AI assistants read your org and change it safely. Install in two commands.",
   },
   es: {
-    title: "Centrex | Conecta Claude y Copilot (IA) a Genesys Cloud",
+    title: "Centrex | Servidor MCP para Genesys Cloud: Claude, Copilot e IA",
     description:
-      "Centrex es un servidor MCP para Genesys Cloud que permite a Claude, GitHub Copilot y otros asistentes de IA leer tu org y cambiarla con seguridad. Se instala con dos comandos.",
+      "Centrex es un servidor MCP para Genesys Cloud que deja a Claude, Copilot y otras IA leer tu org y cambiarla con seguridad. Se instala con dos comandos.",
   },
 } satisfies Record<Lang, { title: string; description: string }>;
 
 export const centrexPages = {
   "mcp-server": {
     en: {
-      query: "Genesys Cloud MCP server",
-      title: "Genesys Cloud MCP server for Claude and GitHub Copilot | Centrex",
+      query: "what is an MCP server for Genesys Cloud",
+      title: "What is an MCP server for Genesys Cloud? | Centrex",
       description:
-        "Centrex is a Genesys Cloud MCP server: Claude, GitHub Copilot and other AI assistants use the whole Platform API through six actions. You approve every write.",
+        "What is an MCP server for Genesys Cloud? How it connects Claude or GitHub Copilot to your org, what it can read and change, and how to install one.",
     },
     es: {
-      query: "servidor MCP para Genesys Cloud",
-      title: "Servidor MCP para Genesys Cloud: Claude, Copilot e IA | Centrex",
+      query: "qué es un servidor MCP para Genesys Cloud",
+      title: "Qué es un servidor MCP para Genesys Cloud (IA) | Centrex",
       description:
-        "Con Centrex, servidor MCP para Genesys Cloud, Claude, GitHub Copilot y otros asistentes de IA usan toda la Platform API con seis acciones. Apruebas cada cambio.",
+        "Qué es un servidor MCP para Genesys Cloud: cómo conecta la IA (Claude o GitHub Copilot) con tu org, qué puede leer y cambiar, y cómo instalarlo.",
     },
   },
   "safe-writes": {
@@ -55,13 +55,13 @@ export const centrexPages = {
   claude: {
     en: {
       query: "Genesys Cloud Claude",
-      title: "Genesys Cloud Claude setup: use Claude Code with your org | Centrex",
+      title: "Genesys Cloud Claude: how to connect them with MCP | Centrex",
       description:
-        "Genesys Cloud Claude setup, step by step: install Centrex, add it to Claude Code as an MCP server, read your org and approve every write before it happens.",
+        "Genesys Cloud Claude setup with MCP, step by step: install Centrex, add it to Claude Code, read your org and approve every write before it happens.",
     },
     es: {
       query: "conectar Claude a Genesys Cloud",
-      title: "Conectar Claude a Genesys Cloud: guía de IA paso a paso | Centrex",
+      title: "Conectar Claude a Genesys Cloud: guía MCP con IA | Centrex",
       description:
         "Cómo conectar Claude a Genesys Cloud paso a paso: instala Centrex, añádelo a Claude Code como servidor MCP, lee tu org y aprueba cada escritura antes.",
     },
@@ -100,7 +100,7 @@ export const centrexPages = {
  *  every change to the content of the page: the page shows both dates and its structured data carries them. */
 export const centrexPageDates = {
   "mcp-server": { published: "2026-12-05", updated: "2026-12-23" },
-  "safe-writes": { published: "2026-12-05", updated: "2026-12-06" },
+  "safe-writes": { published: "2026-12-05", updated: "2026-12-23" },
   claude: { published: "2026-12-06", updated: "2026-12-23" },
   "github-copilot": { published: "2026-12-06", updated: "2026-12-23" },
   compare: { published: "2026-12-08", updated: "2026-12-08" },

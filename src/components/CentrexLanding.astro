@@ -21,13 +21,14 @@ const mcpServer = centrexPagePath("mcp-server", lang);
 const safeWrites = centrexPagePath("safe-writes", lang);
 const claudeGuide = centrexPagePath("claude", lang);
 const copilotGuide = centrexPagePath("github-copilot", lang);
+const compare = centrexPagePath("compare", lang);
 const { install, connect } = centrexCommands;
 const faq = centrexFaq[lang];
 
 const words = {
   en: {
-    kicker: "Centrex is an MCP server for Genesys Cloud™",
-    heading: "Let Claude and GitHub Copilot work on your Genesys Cloud org, safely.",
+    kicker: "Centrex",
+    heading: "Genesys Cloud™ MCP server: let Claude and Copilot work on your org, safely.",
     lead: "Centrex is an MCP server for Genesys Cloud that lets Claude, GitHub Copilot and other AI assistants read your org and change it safely: every write is a plan you approve first.",
     installHeading: "Install in two commands",
     installStep: "1. Install Centrex (Node.js 22 or later):",
@@ -60,10 +61,11 @@ const words = {
     faqHeading: "Questions and answers",
     moreHeading: "Read more",
     links: [
-      ["Genesys Cloud MCP server: what Centrex covers and which clients work", mcpServer],
+      ["What is an MCP server for Genesys Cloud, and what Centrex covers", mcpServer],
       ["Safe writes: plan, approve, apply", safeWrites],
       ["Use Claude with Genesys Cloud: step-by-step guide", claudeGuide],
       ["Use GitHub Copilot with Genesys Cloud: step-by-step guide", copilotGuide],
+      ["Genesys Cloud MCP servers compared", compare],
       ["Documentation", docs.home],
       ["Writing safely: plan, then apply", docs.writingSafely],
       ["centrex on npm", centrex.npm],
@@ -72,8 +74,8 @@ const words = {
     licence: "Free to install and use. Proprietary licence; the source code is not public.",
   },
   es: {
-    kicker: "Centrex es un servidor MCP para Genesys Cloud™",
-    heading: "Deja que Claude y GitHub Copilot trabajen en tu org de Genesys Cloud, con seguridad.",
+    kicker: "Centrex",
+    heading: "Servidor MCP para Genesys Cloud™: Claude y Copilot trabajan en tu org, con seguridad.",
     lead: "Centrex es un servidor MCP para Genesys Cloud que permite a Claude, GitHub Copilot y otros asistentes de IA leer tu org y cambiarla con seguridad: cada escritura es un plan que apruebas antes.",
     installHeading: "Instálalo con dos comandos",
     installStep: "1. Instala Centrex (Node.js 22 o posterior):",
@@ -106,10 +108,11 @@ const words = {
     faqHeading: "Preguntas y respuestas",
     moreHeading: "Más información",
     links: [
-      ["Servidor MCP para Genesys Cloud: qué cubre Centrex y qué clientes funcionan", mcpServer],
+      ["Qué es un servidor MCP para Genesys Cloud y qué cubre Centrex", mcpServer],
       ["Escrituras seguras: plan, aprobación y apply", safeWrites],
       ["Conectar Claude a Genesys Cloud: guía paso a paso", claudeGuide],
       ["GitHub Copilot con Genesys Cloud: guía paso a paso", copilotGuide],
+      ["Comparativa de servidores MCP para Genesys Cloud", compare],
       ["Documentación", docs.home],
       ["Escribir de forma segura: plan y luego apply", docs.writingSafely],
       ["centrex en npm", centrex.npm],
