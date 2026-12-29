@@ -4,12 +4,36 @@
     "fingerprint": "44a4e9ac4e71df87"
   },
   "/centrex/blog/": {
-    "updated": "2026-12-06",
-    "fingerprint": "5075594929e03cd1"
+    "updated": "2026-12-29",
+    "fingerprint": "c82e89544320a68c"
+  },
+  "/centrex/blog/agents-inactive-in-queue/": {
+    "updated": "2026-12-29",
+    "fingerprint": "2151b433ee1f20f9"
+  },
+  "/centrex/blog/api-429-rate-limit/": {
+    "updated": "2026-12-29",
+    "fingerprint": "404008956ce5ddb0"
   },
   "/centrex/blog/create-queue-with-claude/": {
     "updated": "2026-12-06",
     "fingerprint": "340e4eeb9c41115c"
+  },
+  "/centrex/blog/data-action-fails-in-flow/": {
+    "updated": "2026-12-29",
+    "fingerprint": "f5aa2bd0414edd3d"
+  },
+  "/centrex/blog/export-architect-flow-yaml/": {
+    "updated": "2026-12-29",
+    "fingerprint": "ee1bd0f1c0af5236"
+  },
+  "/centrex/blog/prompts-for-genesys-admins/": {
+    "updated": "2026-12-29",
+    "fingerprint": "6baf22e3b1bde2d0"
+  },
+  "/centrex/blog/service-level-by-queue/": {
+    "updated": "2026-12-29",
+    "fingerprint": "704cf4ae90d581b5"
   },
   "/centrex/claude/": {
     "updated": "2026-12-23",
@@ -76,12 +100,36 @@
     "fingerprint": "2291c272961413ba"
   },
   "/es/centrex/blog/": {
-    "updated": "2026-12-06",
-    "fingerprint": "9aecf76e586e6207"
+    "updated": "2026-12-29",
+    "fingerprint": "78ef9f0226a15a4a"
+  },
+  "/es/centrex/blog/agents-inactive-in-queue/": {
+    "updated": "2026-12-29",
+    "fingerprint": "7b077fcf523bc0fc"
+  },
+  "/es/centrex/blog/api-429-rate-limit/": {
+    "updated": "2026-12-29",
+    "fingerprint": "34dc883122d5433d"
   },
   "/es/centrex/blog/create-queue-with-claude/": {
     "updated": "2026-12-06",
     "fingerprint": "ddfff42ab5ca08d3"
+  },
+  "/es/centrex/blog/data-action-fails-in-flow/": {
+    "updated": "2026-12-29",
+    "fingerprint": "7e7e12c0a98e3e74"
+  },
+  "/es/centrex/blog/export-architect-flow-yaml/": {
+    "updated": "2026-12-29",
+    "fingerprint": "58349acfb71af7a0"
+  },
+  "/es/centrex/blog/prompts-for-genesys-admins/": {
+    "updated": "2026-12-29",
+    "fingerprint": "ada05f6c88742621"
+  },
+  "/es/centrex/blog/service-level-by-queue/": {
+    "updated": "2026-12-29",
+    "fingerprint": "d9050b02332bbaf9"
   },
   "/es/centrex/claude/": {
     "updated": "2026-12-23",
