@@ -15,6 +15,12 @@ Centrex is an MCP server for Genesys Cloud™ that lets Claude, GitHub Copilot a
 - [Use GitHub Copilot with Genesys Cloud](https://goateddev.com/centrex/github-copilot/): step-by-step guide for GitHub Copilot Chat in VS Code, Agent mode; still in testing ([en español](https://goateddev.com/es/centrex/github-copilot/))
 - [Documentation](https://goateddev.com/centrex/docs/): install, the six actions, writing safely, Claude Code, GitHub Copilot and Devin, the expert method, reference, changelog, security ([en español](https://goateddev.com/es/centrex/docs/))
 - [Writing safely: plan, then apply](https://goateddev.com/centrex/docs/writing-safely/): exactly what plan shows and what apply checks, writes and logs
+- [Genesys Cloud API error 429](https://goateddev.com/centrex/blog/api-429-rate-limit/): which limit was hit, the defaults and how to make fewer calls ([en español](https://goateddev.com/es/centrex/blog/api-429-rate-limit/))
+- [Agents inactive in a queue](https://goateddev.com/centrex/blog/agents-inactive-in-queue/): member, active and On Queue, and how to list who is inactive ([en español](https://goateddev.com/es/centrex/blog/agents-inactive-in-queue/))
+- [Export an Architect flow to YAML](https://goateddev.com/centrex/blog/export-architect-flow-yaml/): from the screen, the API and Archy ([en español](https://goateddev.com/es/centrex/blog/export-architect-flow-yaml/))
+- [Data action works in test but fails in the flow](https://goateddev.com/centrex/blog/data-action-fails-in-flow/): seven checks in order ([en español](https://goateddev.com/es/centrex/blog/data-action-fails-in-flow/))
+- [Service level by queue](https://goateddev.com/centrex/blog/service-level-by-queue/): how it is calculated and the exact query ([en español](https://goateddev.com/es/centrex/blog/service-level-by-queue/))
+- [AI prompts for Genesys Cloud admins](https://goateddev.com/centrex/blog/prompts-for-genesys-admins/): 25 prompts with the operations each one uses ([en español](https://goateddev.com/es/centrex/blog/prompts-for-genesys-admins/))
 - [Public docs repository and issue tracker](https://github.com/KamiSama-97/centrex-genesys-cloud-mcp-server)
 - [npm package](https://www.npmjs.com/package/centrex-genesys-cloud-mcp-server)
 
